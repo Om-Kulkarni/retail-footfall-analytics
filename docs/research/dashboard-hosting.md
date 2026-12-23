@@ -18,7 +18,7 @@ The Streamlit prototype can stay in the repo as a local tool. Rebuilding its vie
 | Sleep | No app process to sleep (inference) | No compute behind it [7] | After 12 hours without traffic [10] | After 48 hours without use [8] | No app process to sleep (inference) |
 | Waking | Not needed | Not needed | Visitor must click a button [10] | Restarts on the next visit [8] | Not needed |
 | Largest file | 100 MiB in Git [2] | Far above our needs; use Xet above 10 MB [11] | No per-file limit found; the Git limit applies to files kept in the repo | As for the static Space | **25 MiB** [15] |
-| Storage | 1 GB per site [1] | 100 GB public storage on a free account [12] | Up to about 50 GB; limits can change without notice [10] | 50 GB disk, not persistent [5] | 20,000 files [15] |
+| Storage | 1 GB per site [1] | Best effort for public repos; no fixed figure on a free account [12] | Up to about 50 GB; limits can change without notice [10] | 50 GB disk, not persistent [5] | 20,000 files [15] |
 | Bandwidth | 100 GB/month, soft limit [1] | No figure found for static Spaces | No figure found | No figure found | Static requests are unlimited [16] |
 | Video seeking (range requests) | Works in a live test; not documented | Works in a live test; not documented | Supported in current Streamlit source [13]; not tested when hosted | Same Streamlit code; not tested | **Documented as returning a full 200 response** [17] |
 | Link | `<owner>.github.io/<repo>/` [3] | `<owner>-<space>.static.hf.space` (observed), or the Hub page | `<chosen-name>.streamlit.app` [14] | `<owner>-<space>.hf.space` [18] | `<project>.pages.dev` |
