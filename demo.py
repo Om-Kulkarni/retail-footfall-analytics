@@ -21,8 +21,9 @@ import numpy as np
 from PIL import Image, ImageDraw
 
 import annotate
+from footfall.compare import comparison_problem
 from footfall.dashboard import comparison_rows
-from footfall.demo import GIF_FPS, Shot, comparison_problem, gif_frames, page_position, storyboard
+from footfall.demo import GIF_FPS, Shot, gif_frames, page_position, storyboard
 from footfall.draw import (BACKGROUND, COUNTER, DOOR, EDGE, HEIGHT, MUTED, PICTURE_WIDTH, RULE, SOFT, WHITE, WIDTH,
                            AnnotatedVideo, fitted, font, letters, paste, pill)
 from footfall.io import read_json
@@ -195,7 +196,7 @@ def read_comparison(path: Path, report: dict, draft: bool) -> dict:
     except ValueError:
         raise SystemExit(f"{path} cannot be read. Run compare.py again.")
     if problem := comparison_problem(comparison, report):
-        raise SystemExit(f"{path} {problem}.")
+        raise SystemExit(f"{path} {problem}. Run compare.py again.")
     if not draft and "made-up" in str(comparison).lower():
         raise SystemExit(f"{path} says it is made up. Use the real one, or add --draft to mark the video.")
     return comparison

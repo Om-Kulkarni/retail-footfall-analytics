@@ -11,7 +11,7 @@ from pathlib import Path
 
 import pytest
 
-from footfall.compare import build_comparison
+from footfall.compare import build_comparison, comparison_problem
 
 ROOT = Path(__file__).parent.parent
 SETTINGS = {"start_s": 60, "visit": {"min_s": 3.0}, "comparison": {"max_time_difference_s": 2.0}}
@@ -31,6 +31,8 @@ def tool_visit(start_s, end_s, track_id=1, cut_off_start=False, cut_off_end=Fals
 
 def made_up_report(events=(), visits=()):
     return {"video": "made-up", "duration_s": 60.0, "doors": {"door_1": {}, "door_2": {}, "door_3": {}},
+            "entries": sum(e["direction"] == "entry" for e in events),
+            "exits": sum(e["direction"] == "exit" for e in events), "counter_visits": len(visits),
             "events": list(events), "visits": list(visits)}
 
 
@@ -284,6 +286,33 @@ def test_tables_saved_by_a_spreadsheet_can_be_read(tmp_path, encoding, note):
     table = tmp_path / "hand_count.csv"
     table.write_text(f"{IN_MINUTE}\r\nentry,1,5,,{note}\r\n", encoding=encoding, newline="")
     assert build_comparison(SETTINGS, made_up_report(), table)["missed"][0]["note"] == note
+
+
+# A saved comparison must belong to the report it is shown with
+
+EVENTS, VISITS = [crossing("entry", 1, 20)], [tool_visit(25, 45, track_id=9)]
+
+
+@pytest.mark.parametrize("by_hand", [["exit,2,50"], ["entry,1,20"], ["entry,1,20", "visit,,25,45"]])
+def test_a_comparison_made_from_this_report_is_accepted(compare, by_hand):
+    assert comparison_problem(compare(by_hand, EVENTS, VISITS), made_up_report(EVENTS, VISITS)) is None
+
+
+@pytest.mark.parametrize("events, visits", [
+    ([crossing("entry", 1, 21)], VISITS),                   # the same totals, another time
+    ([crossing("entry", 2, 20)], VISITS),                   # another door
+    (EVENTS, [tool_visit(25, 44, track_id=9)]),
+    (EVENTS, [tool_visit(25, 45, track_id=9, cut_off_end=True)]),
+    ([], []),
+])
+def test_a_comparison_made_from_other_events_is_refused(compare, events, visits):
+    comparison = compare(["entry,1,20"], events, visits)
+    assert "different report" in comparison_problem(comparison, made_up_report(EVENTS, VISITS))
+
+
+@pytest.mark.parametrize("content", [{"entries": 3}, []])
+def test_a_file_that_is_not_a_comparison_is_refused(content):
+    assert "not a comparison" in comparison_problem(content, made_up_report())
 
 
 # The script

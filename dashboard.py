@@ -19,9 +19,10 @@ import numpy as np
 import streamlit as st
 from PIL import Image
 
+from footfall.compare import comparison_problem
 from footfall.config import load_config
-from footfall.dashboard import (clock, comparison_rows, door_rows, floor_time, main_numbers, out_of_date,
-                                time_ticks, unmatched, visit_rows)
+from footfall.dashboard import (clock, comparison_rows, door_rows, floor_time, main_numbers, time_ticks,
+                                unmatched, visit_rows)
 from footfall.io import read_meta, read_tracks
 
 HEAT_COLOURS = ["#9dc8f7", "#519ced", "#2370cd", "#0e3d7e"]   # light to dark: little time to much
@@ -190,10 +191,10 @@ def hand_count(comparison: dict | None, report: dict) -> str:
         return card(title, "One person counts the same minute without seeing these results",
                     '<span class="pending">Pending</span><p class="gap">The hand count has not been added yet. '
                     'The comparison will appear here after <code>python compare.py</code>.</p>' + limits)
-    if out_of_date(comparison, report):
+    if problem := comparison_problem(comparison, report):
         return card(title, "One person counted the same minute before seeing the results",
-                    '<span class="pending">Out of date</span><p class="gap">The saved comparison was made from a '
-                    'different report. Run <code>python compare.py</code> again.</p>' + limits)
+                    '<span class="pending">Out of date</span><p class="gap">The saved '
+                    f'comparison {problem}. Run <code>python compare.py</code> again.</p>' + limits)
     head = "".join(f"<th>{c}</th>" for c in ("", "By hand", "Tool", "Matched", "Missed", "False"))
     rows = "".join("<tr>" + "".join(f"<td>{v}</td>" for v in row) + "</tr>" for row in comparison_rows(comparison))
     notes = ['Missed: only in the hand count. False: only in the tool\'s results.']

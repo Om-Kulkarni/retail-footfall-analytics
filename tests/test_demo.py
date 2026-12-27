@@ -3,7 +3,7 @@ from itertools import groupby
 
 import pytest
 
-from footfall.demo import comparison_problem, gif_frames, page_position, storyboard
+from footfall.demo import gif_frames, page_position, storyboard
 
 CFG = {"doors": {"door_1": {"a": [0.6, 0.4], "b": [0.8, 0.5]}, "door_2": {"a": [0.3, 0.3], "b": [0.4, 0.3]}},
        "visit": {"min_s": 3.0}}
@@ -162,34 +162,3 @@ def test_the_page_starts_at_the_top_ends_at_the_bottom_and_never_goes_back():
     assert places[0] == 0 and places[-1] == 1
     assert places == sorted(places)
     assert places.count(0) >= 60 and places.count(0.5) >= 60 and places.count(1) >= 90   # still long enough to read
-
-
-# The comparison must belong to the report
-
-def comparison(numbers, matched):
-    """A made-up comparison in which the first `matched` tool events were also counted by hand."""
-    tool = [{"type": e["direction"], "door": e["door"], "start_s": e["time_s"], "end_s": None, "cut_off": False,
-             "track_id": e["track_id"]} for e in numbers["events"]]
-    tool += [{"type": "counter_visit", "door": None, "start_s": v["start_s"], "end_s": v["end_s"],
-              "cut_off": v["cut_off"], "track_id": v["track_id"]} for v in numbers["visits"]]
-    return {"matches": [{"hand": {}, "tool": e} for e in tool[:matched]], "false": tool[matched:], "missed": [],
-            **{kind: {"hand": 0, "tool": numbers[kind], "matched": 0, "missed": 0, "false": 0}
-               for kind in ("entries", "exits", "counter_visits")}}
-
-
-@pytest.mark.parametrize("matched", [0, 1, 2])
-def test_a_comparison_made_from_this_report_is_accepted(matched):
-    numbers = REPORTS["an entry and a full visit"]
-    assert comparison_problem(comparison(numbers, matched), numbers) is None
-
-
-def test_a_comparison_made_from_another_report_is_refused_even_with_the_same_totals():
-    numbers = REPORTS["an entry and a full visit"]
-    other = report([crossing(21.0)], [visit(25.0, 45.0)])
-    assert "different report" in comparison_problem(comparison(other, 1), numbers)
-    assert "different report" in comparison_problem(comparison(report(), 0), numbers)
-
-
-def test_a_file_that_is_not_a_comparison_is_refused():
-    assert "not a comparison" in comparison_problem({"entries": 3}, report())
-    assert "not a comparison" in comparison_problem([], report())

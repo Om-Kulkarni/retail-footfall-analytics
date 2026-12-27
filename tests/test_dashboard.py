@@ -2,8 +2,8 @@
 import pytest
 
 from footfall.analytics import Position
-from footfall.dashboard import (clock, comparison_rows, door_rows, floor_time, main_numbers, out_of_date,
-                                time_ticks, unmatched, visit_rows)
+from footfall.dashboard import (clock, comparison_rows, door_rows, floor_time, main_numbers, time_ticks,
+                                unmatched, visit_rows)
 
 
 def visit(start_s, end_s, at_start=False, at_end=False):
@@ -168,10 +168,3 @@ def test_unmatched_events_are_named_with_their_time():
         missed=[{"type": "entry", "door": "door_2", "start_s": 38.24, "end_s": None}],
         false=[{"type": "counter_visit", "door": None, "start_s": 4.0, "end_s": 9.0}])
     assert unmatched(comparison) == {"missed": ["entry at door 2, 0:38.2"], "false": ["counter visit from 0:04.0"]}
-
-
-def test_a_comparison_made_from_another_report_is_out_of_date():
-    events = [{"door": "door_1", "direction": d, "time_s": 5.0, "track_id": 1} for d in ("entry", "entry", "exit")]
-    report = make_report([visit(5, 10)] * 3, events, 5.0)
-    assert not out_of_date(make_comparison(), report)
-    assert out_of_date(make_comparison(entries=counts(3, 5, 3)), report)

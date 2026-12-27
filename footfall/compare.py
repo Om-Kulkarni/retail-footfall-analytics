@@ -167,6 +167,24 @@ def _with_clip_time(event: dict, clip_start_s: float) -> dict:
 
 # The hand-count table
 
+def comparison_problem(comparison: dict, report: dict) -> str | None:
+    """Why this comparison cannot be shown with this report, or None if it can."""
+    try:
+        used = [m["tool"] for m in comparison["matches"]] + comparison["false"]
+        used = [(e["type"], e["door"], e["start_s"], e["end_s"], e["cut_off"], e["track_id"]) for e in used]
+        totals = [comparison[kind]["tool"] for kind in ("entries", "exits", "counter_visits")]
+        for kind in ("entries", "exits", "counter_visits"):
+            [comparison[kind][column] for column in ("hand", "matched", "missed", "false")]
+    except (KeyError, TypeError):
+        return "is not a comparison made by compare.py"
+    known = [(e["direction"], e["door"], e["time_s"], None, False, e["track_id"]) for e in report["events"]]
+    known += [("counter_visit", None, v["start_s"], v["end_s"], v["cut_off"], v["track_id"]) for v in report["visits"]]
+    if sorted(used, key=str) != sorted(known, key=str) or totals != [
+            report[kind] for kind in ("entries", "exits", "counter_visits")]:
+        return "was made from a different report"
+    return None
+
+
 def read_hand_count(path: str | Path, doors: list[str], clip_start_s: float) -> tuple[list[dict], list[str]]:
     """The table's events, in seconds from the start of the minute, and its notes on the whole count.
 

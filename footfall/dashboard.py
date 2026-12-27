@@ -150,8 +150,3 @@ def unmatched(comparison: dict) -> dict[str, list[str]]:
             return f"counter visit from {time}"
         return f"{event['type']} at {door_name(event['door'])}, {time}"
     return {kind: [describe(e) for e in comparison[kind]] for kind in ("missed", "false")}
-
-
-def out_of_date(comparison: dict, report: dict) -> bool:
-    """Whether the comparison was made from a report with other totals than this one."""
-    return any(comparison[kind]["tool"] != report[kind] for kind in ("entries", "exits", "counter_visits"))
