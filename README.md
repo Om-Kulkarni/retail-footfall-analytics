@@ -60,10 +60,12 @@ Times are from the start of the full clip.
   inside, and they reach it about 2 seconds later. The gap is 2.4 seconds, just over the 2-second limit. The limit was
   set before the comparison, so the result stays as it is.
 - **Counter visit from 1:06 to 1:34, missed.** Two people stood side by side at the counter. The tool followed the second
-  person there for about 2 seconds, less than the 3 seconds a visit needs. After that the first person hid them from the
-  camera until they both left, so the tool counted one visit instead of two.
+  person there for about 2 seconds, less than the 3 seconds a visit needs. After that the first person hid most of them from
+  the camera, all but part of their head, until they both left. So the tool counted one visit instead of two.
 
-Neither comes from a mistake in the counting code, so nothing was changed after the comparison.
+Neither comes from a mistake in the counting code. The results, lines and limits were not changed after the comparison.
+A later review of the code corrected a rare case in how visits cut off by the start or end of the minute are marked. It
+changes no published number.
 
 ### How the hand count was made
 
@@ -110,7 +112,7 @@ Every run and all software versions are in [results/speed.json](results/speed.js
 ## How it works
 
 1. **Find and follow people.** A YOLO model (`yolo26s`) finds people in each frame, and ByteTrack links them over time.
-   Each person followed gets an ID and a "track".
+   Each track has an ID. One person can end up with several, for example after being hidden for a while.
 2. **Count entries and exits.** Each door has a line on the floor. A track counts once it is clearly past the line, so
    hovering in the doorway counts as nothing.
 3. **Time counter visits.** A visit is a stay of at least 3 seconds in the area in front of the counter. A short
