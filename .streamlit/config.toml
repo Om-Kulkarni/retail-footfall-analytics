@@ -1,0 +1,12 @@
+[server]
+address = "localhost"        # only this computer can open the dashboard
+showEmailPrompt = false
+
+[browser]
+gatherUsageStats = false
+
+[client]
+toolbarMode = "minimal"
+
+[theme]
+base = "light"               # the colours in dashboard.py are chosen for a light page

@@ -58,16 +58,22 @@ python blur.py                  # blur every face, needs the clip and ffmpeg
 python export.py                # save the model as ONNX, needed by the benchmark
 python benchmark.py --trial     # check the benchmark works, using a few frames
 python benchmark.py             # compare speeds; close other programs and plug in first
-streamlit run dashboard.py      # open the dashboard
+python room_picture.py          # make the grey room picture for the heatmap, needs blur.py's video
+streamlit run dashboard.py      # open the dashboard, on this computer only
+streamlit run dashboard.py -- --tracks outputs/tracks.csv   # the dashboard for your own tracks
 ```
 
 The scripts read `configs/meva-cafe.yaml`, which holds the door lines, counter zone, chosen minute,
-model settings and limits. All but the dashboard take `--config` to use another file.
+model settings and limits. All take `--config` to use another file; the dashboard needs `-- --config`.
 
-The published tracks are in `results/`, so `report.py` and the dashboard need no clip, weights or
+The published tracks and the room picture are in `results/`, so `report.py` and the dashboard need no clip, weights or
 graphics card. `track.py` saves in `outputs/` and leaves the published tracks alone. Each report is
 saved beside its tracks file. The benchmark saves `results/speed.json`.
 `compare.py` reads and writes in `results/`.
 
 `blur.py` saves the blurred minute and a blurred picture of the room in `outputs/blurred/`. Anything
-you publish must be made from those two files, never from the clip.
+you publish must be made from those two files, never from the clip. `room_picture.py` uses the blurred
+minute.
+
+To save a picture of the dashboard, leave it running and run `python screenshot.py outputs/dashboard.png`
+in another terminal. This needs Microsoft Edge or Chrome.
