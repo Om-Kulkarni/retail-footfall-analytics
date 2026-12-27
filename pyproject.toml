@@ -1,0 +1,25 @@
+[project]
+name = "footfall"
+version = "0.1.0"
+description = "Retail footfall and dwell-time analytics from video: detection, tracking, line counting, zone dwell, ONNX benchmark."
+requires-python = ">=3.10"
+dependencies = ["numpy>=1.26", "pyyaml>=6"]
+
+[project.optional-dependencies]
+# Detection, tracking and annotated video output
+track = ["ultralytics>=8.3", "opencv-python>=4.9"]
+# Export and benchmark. Use onnxruntime-gpu instead of onnxruntime for the CUDA row
+bench = ["onnx>=1.16", "onnxruntime>=1.18", "onnxslim", "psutil>=5.9"]
+dashboard = ["streamlit>=1.36", "pandas>=2.1"]
+dev = ["pytest>=8"]
+
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["src"]
