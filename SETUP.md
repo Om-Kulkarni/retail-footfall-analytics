@@ -27,8 +27,10 @@ installed side by side:
 
 ```
 pip uninstall -y onnxruntime
-pip install onnxruntime-gpu==1.32.0
+pip install onnxruntime-gpu==1.26.0
 ```
+
+Version 1.26.0 is the last one for CUDA 12, which this PyTorch uses. Newer ones fall back to the CPU.
 
 To run only the tests, you need no model, video or graphics card:
 
@@ -53,7 +55,8 @@ python track.py                 # find and follow people yourself, save the trac
 python report.py --tracks outputs/tracks.csv   # turn your own tracks into counts
 python compare.py               # compare the counts with a hand count, see examples/README.md
 python export.py                # save the model as ONNX, needed by the benchmark
-python benchmark.py             # compare speeds
+python benchmark.py --trial     # check the benchmark works, using a few frames
+python benchmark.py             # compare speeds; close other programs and plug in first
 streamlit run dashboard.py      # open the dashboard
 ```
 
@@ -62,5 +65,5 @@ model settings and limits. All but the dashboard take `--config` to use another 
 
 The published tracks are in `results/`, so `report.py` and the dashboard need no clip, weights or
 graphics card. `track.py` saves in `outputs/` and leaves the published tracks alone. Each report is
-saved beside its tracks file. The benchmark's results go in `benchmarks/`.
+saved beside its tracks file. The benchmark saves `results/speed.json`.
 `compare.py` reads and writes in `results/`.

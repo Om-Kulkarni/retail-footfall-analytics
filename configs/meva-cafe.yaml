@@ -46,6 +46,11 @@ comparison:
   max_time_difference_s: 2.0 # entries and exits further apart than this do not match
 
 benchmark:
-  frames: 300
-  backends: [pytorch-cpu, pytorch-cuda, onnx-cpu, onnx-cuda]
-  warmup: 20
+  setups: [pytorch-cpu, pytorch-gpu, onnx-cpu, onnx-gpu]
+  warmup: 20                 # frames run first and not timed
+  frames: 300                # the same frames in every run, from the start of the chosen minute
+  runs: 3                    # an odd number: the middle run is published
+  # Height and width of the picture the ONNX model takes. PyTorch shrinks this clip's
+  # 1920x1072 frames to 640 wide and pads the height to a multiple of 32, which gives the same.
+  onnx_input: [384, 640]
+  results: results/speed.json
