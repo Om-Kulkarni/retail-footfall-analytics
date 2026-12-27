@@ -9,7 +9,6 @@ from __future__ import annotations
 
 import argparse
 import shutil
-import subprocess
 from concurrent.futures import ThreadPoolExecutor
 from itertools import islice
 from pathlib import Path
@@ -20,7 +19,7 @@ import numpy as np
 from footfall.blur import Area, areas_to_blur, areas_with_people
 from footfall.config import load_config, to_pixels
 from footfall.io import read_meta, read_tracks
-from footfall.video import read_frames, video_info
+from footfall.video import read_frames, save_video, video_info
 
 WORKERS = 5           # processor cores to use
 ROOM_EVERY = 5        # the room picture is made from every 5th frame
@@ -85,18 +84,6 @@ def room_picture(frames: np.ndarray, hidden: list[list[Area]]) -> np.ndarray:
     return room
 
 
-def save_video(path: Path, width: int, height: int, fps: float) -> subprocess.Popen:
-    """Start ffmpeg, which takes the frames one by one. The colours are marked so players agree."""
-    return subprocess.Popen(
-        ["ffmpeg", "-y", "-loglevel", "error", "-f", "rawvideo", "-pix_fmt", "bgr24",
-         "-s", f"{width}x{height}", "-r", f"{fps:g}", "-i", "-", "-an",
-         "-vf", "scale=out_color_matrix=bt709:out_range=tv", "-c:v", "libx264", "-crf", "14",
-         "-preset", "medium", "-threads", str(WORKERS), "-pix_fmt", "yuv420p", "-colorspace", "bt709",
-         "-color_primaries", "bt709", "-color_trc", "bt709", "-color_range", "tv",
-         "-movflags", "+faststart", str(path)],
-        stdin=subprocess.PIPE)
-
-
 def run(config_path: str) -> None:
     cfg = load_config(config_path)
     settings = cfg["blur"]
@@ -118,7 +105,7 @@ def run(config_path: str) -> None:
     video_out, room_out = Path(settings["video_out"]), Path(settings["room_out"])
     video_out.parent.mkdir(parents=True, exist_ok=True)
     room_out.parent.mkdir(parents=True, exist_ok=True)
-    ffmpeg = save_video(video_out, width, height, clip["fps"])
+    ffmpeg = save_video(video_out, width, height, clip["fps"], quality=14, cores=WORKERS)
     kept = []
     frames = enumerate(read_frames(cfg["video"], cfg["start_s"], cfg["frames"]))
     with ThreadPoolExecutor(WORKERS) as pool:

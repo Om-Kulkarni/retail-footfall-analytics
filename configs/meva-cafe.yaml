@@ -70,6 +70,33 @@ blur:
     near_door_side_glass: [[0.657, 0.105], [0.681, 0.105], [0.681, 0.205], [0.657, 0.205]]
     near_door_glass: [[0.692, 0.133], [0.828, 0.145], [0.828, 0.240], [0.692, 0.240]]
 
+# The annotated video, made from the blurred minute above. Display only: nothing here changes a count.
+annotated:
+  video_out: outputs/annotated/minute.mp4
+  title: Café, one minute
+  credit: ["Clip: MEVA dataset, CC BY 4.0", "Shortened, faces blurred, markings added"]
+  # A box that fits entirely inside one of these (top left corner, bottom right corner) gets no marker.
+  # Someone in front of a seat reaches below its area and someone behind it reaches above, so they do.
+  # Drawn on real frames from across the minute.
+  no_marker_areas:
+    staff: [[0.000, 0.480], [0.215, 1.000]]
+    left_sofa_end: [[0.050, 0.285], [0.176, 0.560]]
+    left_sofa: [[0.110, 0.200], [0.198, 0.480]]
+    back_sofa: [[0.195, 0.240], [0.270, 0.400]]
+    left_table: [[0.155, 0.370], [0.285, 0.730]]
+    middle_table: [[0.325, 0.295], [0.425, 0.710]]
+    right_table: [[0.440, 0.290], [0.555, 0.550]]
+  steady_s: 1.0              # most boxes within this long decide, so a marker does not flicker
+  smooth_s: 0.2              # average each box over this long, to hide small jumps
+  fill_gap_s: 0.5            # keep the marker through a loss of tracking up to this long
+  min_marker_s: 0.6          # no marker on a box seen for less than this
+  # Middle of each sign, on walls and furniture where nobody stands
+  signs:
+    door_1: [0.742, 0.040]
+    door_2: [0.522, 0.040]
+    door_3: [0.405, 0.040]
+    counter: [0.100, 0.965]
+
 benchmark:
   setups: [pytorch-cpu, pytorch-gpu, onnx-cpu, onnx-gpu]
   warmup: 20                 # frames run first and not timed

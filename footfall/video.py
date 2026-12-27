@@ -1,7 +1,9 @@
-"""Reading the chosen part of the clip."""
+"""Reading the chosen part of the clip, and saving videos."""
 from __future__ import annotations
 
+import subprocess
 from collections.abc import Iterator
+from pathlib import Path
 
 import cv2
 
@@ -42,3 +44,18 @@ def _read(cap: cv2.VideoCapture, path: str, start_s: float, count: int) -> Itera
             yield frame
     finally:
         cap.release()
+
+
+def save_video(path: Path, width: int, height: int, fps: float, quality: int, cores: int) -> subprocess.Popen:
+    """Start ffmpeg, which takes the frames one by one. The colours are marked so players agree.
+
+    `quality` is ffmpeg's crf: lower looks better and makes a larger file.
+    """
+    return subprocess.Popen(
+        ["ffmpeg", "-y", "-loglevel", "error", "-f", "rawvideo", "-pix_fmt", "bgr24",
+         "-s", f"{width}x{height}", "-r", f"{fps:g}", "-i", "-", "-an",
+         "-vf", "scale=out_color_matrix=bt709:out_range=tv", "-c:v", "libx264", "-crf", str(quality),
+         "-preset", "medium", "-threads", str(cores), "-pix_fmt", "yuv420p", "-colorspace", "bt709",
+         "-color_primaries", "bt709", "-color_trc", "bt709", "-color_range", "tv",
+         "-movflags", "+faststart", str(path)],
+        stdin=subprocess.PIPE)

@@ -55,6 +55,7 @@ python track.py                 # find and follow people yourself, save the trac
 python report.py --tracks outputs/tracks.csv   # turn your own tracks into counts
 python compare.py               # compare the counts with a hand count, see examples/README.md
 python blur.py                  # blur every face, needs the clip and ffmpeg
+python annotate.py              # make the annotated video, needs the blurred minute and ffmpeg
 python export.py                # save the model as ONNX, needed by the benchmark
 python benchmark.py --trial     # check the benchmark works, using a few frames
 python benchmark.py             # compare speeds; close other programs and plug in first
@@ -71,3 +72,6 @@ saved beside its tracks file. The benchmark saves `results/speed.json`.
 
 `blur.py` saves the blurred minute and a blurred picture of the room in `outputs/blurred/`. Anything
 you publish must be made from those two files, never from the clip.
+
+`annotate.py` reads the blurred minute, the published tracks and `results/report.json`, so run `blur.py`
+and `report.py` first. It saves `outputs/annotated/minute.mp4`.

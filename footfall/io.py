@@ -28,8 +28,12 @@ def write_json(data: dict, path: str | Path) -> None:
     Path(path).write_text(json.dumps(data, indent=2) + "\n", encoding="utf-8", newline="\n")
 
 
+def read_json(path: str | Path) -> dict:
+    return json.loads(Path(path).read_text(encoding="utf-8"))
+
+
 def read_meta(path: str | Path) -> dict:
-    return json.loads(Path(path).with_suffix(".meta.json").read_text())
+    return read_json(Path(path).with_suffix(".meta.json"))
 
 
 def read_tracks(path: str | Path) -> Tracks:
