@@ -14,7 +14,7 @@ lap==0.5.14
 # Export and benchmark
 onnx==1.24.0
 onnxslim==0.1.101
-onnxruntime==1.32.0
+onnxruntime==1.26.0  # the last release for CUDA 12, which this PyTorch uses. See SETUP.md
 psutil==7.2.2
 
 # Dashboard

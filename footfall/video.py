@@ -21,16 +21,20 @@ def video_info(path: str) -> dict:
 
 
 def read_frames(path: str, start_s: float, count: int) -> Iterator:
-    """Yield `count` frames starting at `start_s`. Stops with a message if the video is too short.
+    """Return `count` frames starting at `start_s`. Stops with a message if the video is too short.
 
     Earlier frames are skipped one by one, because jumping straight to a time can land on the
-    wrong frame in some videos.
+    wrong frame in some videos. They are skipped by this call, before the first frame is asked for.
     """
     skip = round(start_s * video_info(path)["fps"])
     cap = cv2.VideoCapture(path)
+    for _ in range(skip):
+        cap.grab()
+    return _read(cap, path, start_s, count)
+
+
+def _read(cap: cv2.VideoCapture, path: str, start_s: float, count: int) -> Iterator:
     try:
-        for _ in range(skip):
-            cap.grab()
         for done in range(count):
             ok, frame = cap.read()
             if not ok:
