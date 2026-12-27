@@ -3,6 +3,7 @@ from __future__ import annotations
 
 import subprocess
 from collections.abc import Iterator
+from fractions import Fraction
 from pathlib import Path
 
 import cv2
@@ -51,9 +52,11 @@ def save_video(path: Path, width: int, height: int, fps: float, quality: int, co
 
     `quality` is ffmpeg's crf: lower looks better and makes a larger file.
     """
+    # As a fraction, such as 30000/1001, because a rounded number would not read back the same.
+    rate = Fraction(fps).limit_denominator(1_000_000)
     return subprocess.Popen(
         ["ffmpeg", "-y", "-loglevel", "error", "-f", "rawvideo", "-pix_fmt", "bgr24",
-         "-s", f"{width}x{height}", "-r", f"{fps:g}", "-i", "-", "-an",
+         "-s", f"{width}x{height}", "-r", str(rate), "-i", "-", "-an",
          "-vf", "scale=out_color_matrix=bt709:out_range=tv", "-c:v", "libx264", "-crf", str(quality),
          "-preset", "medium", "-threads", str(cores), "-pix_fmt", "yuv420p", "-colorspace", "bt709",
          "-color_primaries", "bt709", "-color_trc", "bt709", "-color_range", "tv",
