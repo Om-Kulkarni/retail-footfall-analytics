@@ -16,8 +16,7 @@ This is a demo on one short stock clip, not a finished product.
 
 ## The dashboard
 
-<!-- TODO ticket-22: replace the next line with the dashboard screenshot. Save it with screenshot.py after the comparison is done, as results/dashboard.png. Alt text: give the four main numbers from results/report.json, fields entries, exits, counter_visits and average_visit_s. -->
-*Screenshot: not added yet.*
+![The dashboard: 2 came in, 4 went out, 3 counter visits, 29 seconds average time at the counter. Below are the visits along the minute, a floor heatmap, entries and exits by door, and the hand-count comparison](results/dashboard.png)
 
 It shows, from top to bottom:
 
@@ -27,37 +26,55 @@ It shows, from top to bottom:
 4. entries and exits at each of the three doors
 5. the comparison with a hand count
 
-<!-- TODO ticket-22: replace the next line with the results in one or two sentences, from results/report.json: entries, exits, doors.door_1 to door_3 (entries and exits each), counter_visits, average_visit_s. Say how many visits have cut_off true in the visits list, as "at least" times left out of the average. -->
-*The numbers: not added yet.*
+In this minute the tool counted **2 entries, 4 exits and 3 counter visits**. The nearest door (door 1) had 1 entry and
+3 exits, the far door (door 3) had 1 of each, and the middle door had none. The average time at the counter, 29 seconds,
+comes from one visit only. The other two were cut off by the start or end of the minute, so they lasted at least 5 and
+at least 23 seconds.
 
 ## How it compares with a hand count
 
 One person watched the same minute and counted by hand before seeing the tool's results. The comparison uses the
 tool's first full run, whatever it shows.
 
-<!-- TODO ticket-22: fill the table from results/comparison.json. Row "Entries" is entries, "Exits" is exits, "Counter visits" is counter_visits. Each has the fields hand, tool, matched, missed and false. -->
-
 | | Hand count | Tool | Matched | Missed | False |
 |---|---|---|---|---|---|
-| Entries | pending | pending | pending | pending | pending |
-| Exits | pending | pending | pending | pending | pending |
-| Counter visits | pending | pending | pending | pending | pending |
+| Entries | 2 | 2 | 1 | 1 | 1 |
+| Exits | 4 | 4 | 4 | 0 | 0 |
+| Counter visits | 4 | 3 | 3 | 1 | 0 |
 
 - **Matched:** the hand count and the tool agree. An entry or exit must be at the same door, in the same direction and
   within 2 seconds. Counter visits must overlap in time.
 - **Missed:** in the hand count only.
 - **False:** in the tool's results only.
 
-<!-- TODO ticket-22: add one sentence on visit length from results/comparison.json, visit_length.typical_difference_s and visit_length.visits. If typical_difference_s is null, say that no visit could be compared. -->
+Only one matched visit was complete on both sides. The tool timed it 1.1 seconds longer than the hand count did.
 
 There is no accuracy percentage, because one minute is too short for one to mean much.
 
 ### Every miss and false count, explained
 
-<!-- TODO ticket-22: replace the next line with one row or bullet per event in the missed and false lists of results/comparison.json: type, door, time, and the cause in plain words after checking the footage. If a bug was fixed after the first run, show both results and say what changed. -->
-*Not added yet.*
+Times are from the start of the full clip.
 
-<!-- TODO ticket-22: add any note about how the hand count was made, from the notes list in results/comparison.json. Delete this comment if the list is empty. -->
+- **Entry at the far door, counted as one missed and one false.** The hand count has it at 1:49 and the tool at 1:51.4.
+  The footage shows the same person. They come through the door at about 1:49, but the counting line is a few steps
+  inside, and they reach it about 2 seconds later. The gap is 2.4 seconds, just over the 2-second limit. The limit was
+  set before the comparison, so the result stays as it is.
+- **Counter visit from 1:06 to 1:34, missed.** Two people stood side by side at the counter. The tool followed the second
+  person there for about 2 seconds, less than the 3 seconds a visit needs. After that the first person hid them from the
+  camera until they both left, so the tool counted one visit instead of two.
+
+Neither comes from a mistake in the counting code, so nothing was changed after the comparison.
+
+### How the hand count was made
+
+The person who counted added this note:
+
+> Counter visits were revised once, after a rules check and before seeing any tool results. The revision added the person
+> already there at 1:00 and listed the pair as two people.
+
+They also noted an exit at the middle door at 2:01. It is after the minute ends, so it is not counted. The full hand count
+is in [results/hand_count.csv](results/hand_count.csv), and every match is in
+[results/comparison.json](results/comparison.json).
 
 ## Speed
 
@@ -122,7 +139,7 @@ python report.py
 Use only the `activate` line for your system. The counts are saved in `results/report.json`. Run `pytest` to check the
 counting rules.
 
-<!-- TODO ticket-22: once results/report.json is committed (and no longer listed in .gitignore), add: "They should be the same as the published file, so `git diff` shows no change." -->
+They should be the same as the published file, so `git diff` shows no change.
 
 ### Open the dashboard or run everything
 
@@ -159,6 +176,7 @@ your own hand count, see [examples/README.md](examples/README.md).
 
 **Where tracking goes wrong**
 
+- People standing close together can hide each other, so one of them may not be counted. It happened once in this minute.
 - An ID sometimes passes from one person to another.
 - One person briefly has two IDs at once.
 - At the middle door, a seated person hides the feet of people behind them. Someone using that door with their feet hidden
