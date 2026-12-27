@@ -158,9 +158,24 @@ def test_a_brief_absence_during_a_cut_off_visit_leaves_it_cut_off(report_for):
     assert spans(report) == [(0.0, 8.0), (52.0, 60.0)]
 
 
-def test_only_the_visit_next_to_the_clips_edge_is_cut_off(report_for):
-    report = report_for({1: stay(0, 100) + stay(200, 300) + stay(1400, LAST)})
-    assert cut_offs(report) == [(True, False), (False, False), (False, True)]
+def test_in_the_zone_at_the_clips_edge_then_lost_before_the_visit_is_cut_off(report_for):
+    # in the zone for half a second at the clip's edge, lost for 2.1 s, then a visit; and the same at the end
+    assert cut_offs(report_for({1: stay(0, 12) + stay(65, 225)})) == [(True, False)]
+    assert cut_offs(report_for({1: stay(1275, 1435) + stay(1488, LAST)})) == [(False, True)]
+
+
+@pytest.mark.parametrize("outside", [13, 40, 64])
+def test_seen_outside_between_the_clips_edge_and_the_visit_is_a_full_visit(report_for, outside):
+    assert cut_offs(report_for({1: stay(0, 12) + stay(outside, outside, OUT) + stay(65, 225)})) == [(False, False)]
+    late = stay(1275, 1435) + stay(LAST - outside, LAST - outside, OUT) + stay(1488, LAST)
+    assert cut_offs(report_for({1: late})) == [(False, False)]
+
+
+def test_only_being_seen_outside_separates_a_visit_from_the_clips_edge(report_for):
+    lost = report_for({1: stay(0, 100) + stay(200, 300) + stay(1400, LAST)})
+    assert cut_offs(lost) == [(True, True), (True, True), (True, True)]
+    seen = report_for({1: stay(0, 100) + stay(150, 150, OUT) + stay(200, 300) + stay(350, 350, OUT) + stay(1400, LAST)})
+    assert cut_offs(seen) == [(True, False), (False, False), (False, True)]
 
 
 @pytest.mark.parametrize("first, last, visits", [
@@ -236,5 +251,5 @@ def test_frame_rate_and_resolution_do_not_change_the_visits(report_for):
     small, large = report(1, 10), report(2, 30)
     assert small["visits"] == large["visits"]
     assert spans(small) == [(1.0, 9.0), (12.0, 16.0), (20.0, 23.0), (50.0, 58.0)]
-    assert cut_offs(small) == [(True, False), (False, False), (False, False), (False, True)]
-    assert small["average_visit_s"] == large["average_visit_s"] == 3.5
+    assert cut_offs(small) == [(True, False), (True, False), (False, False), (False, True)]   # track 1 is lost, not outside
+    assert small["average_visit_s"] == large["average_visit_s"] == 3.0

@@ -130,7 +130,8 @@ def zone_visits(
     Being outside the zone or not tracked for up to max_absence_s stays in the same visit.
 
     A visit is cut off when the track was in the zone within clip_edge_s of the clip's first or
-    last frame and was not seen outside the zone in between. Only the time from the first to the
+    last frame and was not seen outside the zone between that end of the clip and the visit. Being
+    lost in between does not matter, however long it lasts. Only the time from the first to the
     last sighting in the zone counts towards its length.
     """
     visits: list[Visit] = []
@@ -142,14 +143,14 @@ def zone_visits(
                 stays[-1][1] = frame
             else:
                 stays.append([frame, frame])
+        outside = [p.frame for p in positions if not point_in_polygon(p.foot, zone)]
         for first, last in stays:
             length_s = (last - first) / fps
             if length_s < min_s:
                 continue
             visits.append(Visit(
                 track_id, first / fps, last / fps, length_s,
-                # The track's first position being in the zone means it was not seen outside before.
-                cut_off_start=first == positions[0].frame and first / fps <= clip_edge_s,
-                cut_off_end=last == positions[-1].frame and (last_frame - last) / fps <= clip_edge_s,
+                cut_off_start=inside[0] / fps <= clip_edge_s and not any(f < first for f in outside),
+                cut_off_end=(last_frame - inside[-1]) / fps <= clip_edge_s and not any(f > last for f in outside),
             ))
     return sorted(visits, key=lambda v: (v.start_s, v.track_id))
