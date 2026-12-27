@@ -1,0 +1,254 @@
+{
+  "video": "meva-cafe.mp4",
+  "entries": {
+    "hand": 2,
+    "tool": 2,
+    "matched": 1,
+    "missed": 1,
+    "false": 1
+  },
+  "exits": {
+    "hand": 4,
+    "tool": 4,
+    "matched": 4,
+    "missed": 0,
+    "false": 0
+  },
+  "counter_visits": {
+    "hand": 4,
+    "tool": 3,
+    "matched": 3,
+    "missed": 1,
+    "false": 0
+  },
+  "visit_length": {
+    "typical_difference_s": 1.14,
+    "visits": 1
+  },
+  "missed": [
+    {
+      "type": "counter_visit",
+      "door": null,
+      "start_s": 6.0,
+      "end_s": 34.0,
+      "cut_off": false,
+      "row": 11,
+      "note": "side by side with the person above, partly hidden by them",
+      "clip_time": "1:06.0"
+    },
+    {
+      "type": "entry",
+      "door": "door_3",
+      "start_s": 49.0,
+      "end_s": null,
+      "cut_off": false,
+      "row": 3,
+      "note": null,
+      "clip_time": "1:49.0"
+    }
+  ],
+  "false": [
+    {
+      "type": "entry",
+      "door": "door_3",
+      "start_s": 51.36,
+      "end_s": null,
+      "cut_off": false,
+      "track_id": 195,
+      "clip_time": "1:51.4"
+    }
+  ],
+  "matches": [
+    {
+      "hand": {
+        "type": "counter_visit",
+        "door": null,
+        "start_s": 0.0,
+        "end_s": 3.0,
+        "cut_off": true,
+        "row": 9,
+        "note": "already there at 1:00, cut off at the start",
+        "clip_time": "1:00.0"
+      },
+      "tool": {
+        "type": "counter_visit",
+        "door": null,
+        "start_s": 0.0,
+        "end_s": 5.23,
+        "cut_off": true,
+        "track_id": 6,
+        "clip_time": "1:00.0"
+      },
+      "length_difference_s": null
+    },
+    {
+      "hand": {
+        "type": "exit",
+        "door": "door_3",
+        "start_s": 3.0,
+        "end_s": null,
+        "cut_off": false,
+        "row": 7,
+        "note": null,
+        "clip_time": "1:03.0"
+      },
+      "tool": {
+        "type": "exit",
+        "door": "door_3",
+        "start_s": 1.89,
+        "end_s": null,
+        "cut_off": false,
+        "track_id": 8,
+        "clip_time": "1:01.9"
+      },
+      "length_difference_s": null
+    },
+    {
+      "hand": {
+        "type": "counter_visit",
+        "door": null,
+        "start_s": 6.0,
+        "end_s": 34.0,
+        "cut_off": false,
+        "row": 10,
+        "note": null,
+        "clip_time": "1:06.0"
+      },
+      "tool": {
+        "type": "counter_visit",
+        "door": null,
+        "start_s": 6.33,
+        "end_s": 35.47,
+        "cut_off": false,
+        "track_id": 3,
+        "clip_time": "1:06.3"
+      },
+      "length_difference_s": 1.14
+    },
+    {
+      "hand": {
+        "type": "entry",
+        "door": "door_1",
+        "start_s": 8.0,
+        "end_s": null,
+        "cut_off": false,
+        "row": 2,
+        "note": null,
+        "clip_time": "1:08.0"
+      },
+      "tool": {
+        "type": "entry",
+        "door": "door_1",
+        "start_s": 9.78,
+        "end_s": null,
+        "cut_off": false,
+        "track_id": 57,
+        "clip_time": "1:09.8"
+      },
+      "length_difference_s": null
+    },
+    {
+      "hand": {
+        "type": "counter_visit",
+        "door": null,
+        "start_s": 36.0,
+        "end_s": 60.0,
+        "cut_off": true,
+        "row": 12,
+        "note": "cut off at the end",
+        "clip_time": "1:36.0"
+      },
+      "tool": {
+        "type": "counter_visit",
+        "door": null,
+        "start_s": 36.1,
+        "end_s": 59.97,
+        "cut_off": true,
+        "track_id": 165,
+        "clip_time": "1:36.1"
+      },
+      "length_difference_s": null
+    },
+    {
+      "hand": {
+        "type": "exit",
+        "door": "door_1",
+        "start_s": 37.0,
+        "end_s": null,
+        "cut_off": false,
+        "row": 4,
+        "note": null,
+        "clip_time": "1:37.0"
+      },
+      "tool": {
+        "type": "exit",
+        "door": "door_1",
+        "start_s": 37.43,
+        "end_s": null,
+        "cut_off": false,
+        "track_id": 147,
+        "clip_time": "1:37.4"
+      },
+      "length_difference_s": null
+    },
+    {
+      "hand": {
+        "type": "exit",
+        "door": "door_1",
+        "start_s": 43.0,
+        "end_s": null,
+        "cut_off": false,
+        "row": 5,
+        "note": null,
+        "clip_time": "1:43.0"
+      },
+      "tool": {
+        "type": "exit",
+        "door": "door_1",
+        "start_s": 43.01,
+        "end_s": null,
+        "cut_off": false,
+        "track_id": 3,
+        "clip_time": "1:43.0"
+      },
+      "length_difference_s": null
+    },
+    {
+      "hand": {
+        "type": "exit",
+        "door": "door_1",
+        "start_s": 43.0,
+        "end_s": null,
+        "cut_off": false,
+        "row": 6,
+        "note": null,
+        "clip_time": "1:43.0"
+      },
+      "tool": {
+        "type": "exit",
+        "door": "door_1",
+        "start_s": 43.94,
+        "end_s": null,
+        "cut_off": false,
+        "track_id": 64,
+        "clip_time": "1:43.9"
+      },
+      "length_difference_s": null
+    }
+  ],
+  "left_out": [
+    {
+      "type": "exit",
+      "door": "door_2",
+      "start_s": 61.0,
+      "end_s": null,
+      "cut_off": false,
+      "row": 8,
+      "note": "after the minute ends, so leave it out",
+      "clip_time": "2:01.0"
+    }
+  ],
+  "notes": [
+    "Counter visits were revised once, after a rules check and before seeing any tool results. The revision added the person already there at 1:00 and listed the pair as two people."
+  ]
+}

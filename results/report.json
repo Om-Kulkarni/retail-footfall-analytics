@@ -1,0 +1,91 @@
+{
+  "video": "meva-cafe.mp4",
+  "frames": 1800,
+  "duration_s": 60.0,
+  "tracks": 96,
+  "entries": 2,
+  "exits": 4,
+  "doors": {
+    "door_1": {
+      "entries": 1,
+      "exits": 3
+    },
+    "door_2": {
+      "entries": 0,
+      "exits": 0
+    },
+    "door_3": {
+      "entries": 1,
+      "exits": 1
+    }
+  },
+  "events": [
+    {
+      "door": "door_3",
+      "direction": "exit",
+      "time_s": 1.89,
+      "track_id": 8
+    },
+    {
+      "door": "door_1",
+      "direction": "entry",
+      "time_s": 9.78,
+      "track_id": 57
+    },
+    {
+      "door": "door_1",
+      "direction": "exit",
+      "time_s": 37.43,
+      "track_id": 147
+    },
+    {
+      "door": "door_1",
+      "direction": "exit",
+      "time_s": 43.01,
+      "track_id": 3
+    },
+    {
+      "door": "door_1",
+      "direction": "exit",
+      "time_s": 43.94,
+      "track_id": 64
+    },
+    {
+      "door": "door_3",
+      "direction": "entry",
+      "time_s": 51.36,
+      "track_id": 195
+    }
+  ],
+  "counter_visits": 3,
+  "average_visit_s": 29.13,
+  "visits": [
+    {
+      "start_s": 0.0,
+      "end_s": 5.23,
+      "length_s": 5.23,
+      "cut_off": true,
+      "cut_off_start": true,
+      "cut_off_end": false,
+      "track_id": 6
+    },
+    {
+      "start_s": 6.33,
+      "end_s": 35.47,
+      "length_s": 29.13,
+      "cut_off": false,
+      "cut_off_start": false,
+      "cut_off_end": false,
+      "track_id": 3
+    },
+    {
+      "start_s": 36.1,
+      "end_s": 59.97,
+      "length_s": 23.87,
+      "cut_off": true,
+      "cut_off_start": false,
+      "cut_off_end": true,
+      "track_id": 165
+    }
+  ]
+}

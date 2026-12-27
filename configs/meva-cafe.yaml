@@ -1,0 +1,140 @@
+# Settings for the café clip. See data/README.md for how to get it.
+# Positions are fractions of the frame width and height. Limits are in seconds or fractions, so they
+# do not depend on the frame rate or resolution. `frames` does: it is the chosen length times the frame rate.
+video: data/meva-cafe.mp4
+start_s: 60                  # the chosen minute starts at 1:00 in the clip
+frames: 1800                 # one minute at 30 frames per second
+
+weights: weights/yolo26s.pt  # see SETUP.md
+imgsz: 640
+conf: 0.30
+tracker: bytetrack.yaml      # ships with ultralytics
+person_class_id: 0           # COCO "person"
+
+tracks: results/tracks.csv       # the published tracks, read by everything after track.py
+tracks_out: outputs/tracks.csv   # where track.py saves a new run, so it cannot replace those
+
+# Door lines run left to right. The room is below each line in the picture, so crossing
+# downwards is an entry. These positions are final: do not adjust them to match a hand count.
+doors:
+  door_1:                    # nearest
+    a: [0.646, 0.431]
+    b: [0.792, 0.522]
+  door_2:                    # middle
+    a: [0.471, 0.328]
+    b: [0.560, 0.371]
+  door_3:                    # far
+    a: [0.336, 0.302]
+    b: [0.409, 0.315]
+
+counter_zone: [[0.180, 1.0], [0.180, 0.840], [0.224, 0.746], [0.375, 0.746], [0.375, 1.0]]
+
+# Limits for entries and exits
+crossing:
+  buffer_box_heights: 0.10   # buffer on each side of a line, as a fraction of the box height
+  max_gap_s: 1.0             # a track lost for longer than this during a crossing does not count
+  min_height_to_width: 2.2   # skip boxes less tall than this: the feet are hidden
+
+# Limits for counter visits
+visit:
+  min_s: 3.0                 # shorter stays are not visits
+  max_absence_s: 2.0         # a longer absence starts a new visit
+  clip_edge_s: 2.0           # in the zone this close to the clip's start or end: cut off
+
+# Limits for the hand-count comparison
+comparison:
+  max_time_difference_s: 2.0 # entries and exits further apart than this do not match
+
+# Face blurring. Everything published is made from the two blurred files below.
+blur:
+  video_out: outputs/blurred/minute.mp4   # the chosen minute, frame 0 is frame 0 of the tracks
+  room_out: outputs/blurred/room.png      # the room with as few people as possible
+  head_box_heights: 0.22     # blur this much of the top of a person's box, as a fraction of its height...
+  head_box_widths: 0.60      # ...or of its width if that is more: a box cut short is mostly head
+  cut_off_box_heights: 0.34  # used instead of head_box_heights when the box runs off the bottom of the frame
+  margin: 0.08               # extra on each side, as a fraction of the box width
+  steady_s: 0.10             # also cover where the head was this long before and after
+  extend_s: 0.70             # keep covering this long before a track starts and after it ends
+  cells: 5                   # squares left across the short side of a head: fewer is a stronger blur
+  fixed_cell: 0.012          # size of those squares in the fixed areas, as a fraction of the frame height
+  # Always blurred, because people sitting down are often missed by the tracker.
+  # Drawn on real frames from the start, middle and end of the minute.
+  fixed_areas:
+    sofas: [[0.060, 0.300], [0.120, 0.240], [0.275, 0.240], [0.275, 0.400], [0.160, 0.430], [0.160, 0.540], [0.060, 0.540]]
+    left_table_seat: [[0.185, 0.375], [0.250, 0.375], [0.250, 0.470], [0.185, 0.470]]
+    middle_table_seat: [[0.335, 0.320], [0.412, 0.320], [0.412, 0.405], [0.335, 0.405]]
+    right_table_seat: [[0.486, 0.298], [0.546, 0.298], [0.546, 0.385], [0.486, 0.385]]
+    # Glass in the doors, at head height: people outside are too small for the tracker.
+    far_door_glass: [[0.375, 0.080], [0.423, 0.080], [0.423, 0.185], [0.375, 0.185]]
+    middle_door_glass: [[0.478, 0.090], [0.566, 0.090], [0.566, 0.200], [0.478, 0.200]]
+    near_door_side_glass: [[0.657, 0.105], [0.681, 0.105], [0.681, 0.205], [0.657, 0.205]]
+    near_door_glass: [[0.692, 0.133], [0.828, 0.145], [0.828, 0.240], [0.692, 0.240]]
+
+# The annotated video, made from the blurred minute above. Display only: nothing here changes a count.
+annotated:
+  video_out: outputs/annotated/minute.mp4
+  title: Café, one minute
+  credit: ["Clip: MEVA dataset, CC BY 4.0", "Shortened, faces blurred, markings added"]
+  # A box that fits entirely inside one of these (top left corner, bottom right corner) gets no marker.
+  # Someone in front of a seat reaches below its area and someone behind it reaches above, so they do.
+  # Drawn on real frames from across the minute.
+  no_marker_areas:
+    staff: [[0.000, 0.480], [0.215, 1.000]]
+    left_sofa_end: [[0.050, 0.285], [0.176, 0.560]]
+    left_sofa: [[0.110, 0.200], [0.198, 0.480]]
+    back_sofa: [[0.195, 0.240], [0.270, 0.400]]
+    left_table: [[0.155, 0.370], [0.285, 0.730]]
+    middle_table: [[0.325, 0.295], [0.425, 0.710]]
+    right_table: [[0.440, 0.290], [0.555, 0.550]]
+  steady_s: 1.0              # most boxes within this long decide, so a marker does not flicker
+  smooth_s: 0.2              # average each box over this long, to hide small jumps
+  fill_gap_s: 0.5            # keep the marker through a loss of tracking up to this long
+  min_marker_s: 0.6          # no marker on a box seen for less than this
+  # Middle of each sign, on walls and furniture where nobody stands
+  signs:
+    door_1: [0.742, 0.040]
+    door_2: [0.522, 0.040]
+    door_3: [0.405, 0.040]
+    counter: [0.100, 0.965]
+
+# The demo video and the GIF for the README. What they show and when is worked out in footfall/demo.py.
+demo:
+  out: outputs/demo                       # folder for demo.mp4 and demo.gif
+  dashboard: outputs/demo/dashboard.png   # picture of the dashboard, see SETUP.md
+  title: Café footfall
+  subtitle: Counting who comes in, who goes out and time at the counter
+  credit: ["Clip: MEVA dataset, CC BY 4.0", "Shortened, faces blurred, markings added, speed changed"]
+  gif_width: 880                          # in pixels
+
+# The grey picture behind the heatmap, made by room_picture.py from the blurred minute only.
+room_picture:
+  out: results/room.jpg      # published
+  width: 1280                # in pixels
+  every_s: 0.2               # use a frame this often
+  fade: 0.03                 # trust a spot fully once people are this far from it, as a fraction of the width
+  extra_blur: 0.0055         # how much to blur the areas below, as a fraction of the width
+  # People who stay put all minute cannot be removed, so these are blurred again, more evenly.
+  extra_blur_areas:
+    seating: [[0.062, 0.224], [0.135, 0.187], [0.240, 0.233], [0.281, 0.271], [0.344, 0.326], [0.443, 0.336], [0.443, 0.280], [0.521, 0.280], [0.557, 0.308], [0.552, 0.476], [0.521, 0.560], [0.448, 0.560], [0.443, 0.644], [0.344, 0.653], [0.302, 0.466], [0.276, 0.709], [0.188, 0.718], [0.172, 0.560], [0.115, 0.541], [0.057, 0.504]]
+    far_door: [[0.391, 0.112], [0.443, 0.112], [0.443, 0.336], [0.391, 0.336]]
+    staff: [[0.000, 0.672], [0.073, 0.672], [0.073, 1.000], [0.000, 1.000]]
+
+# The heatmap covers only the open customer floor, drawn on real frames.
+heatmap:
+  floor: [[0.206, 1.000], [0.190, 0.849], [0.224, 0.821], [0.224, 0.728], [0.271, 0.686], [0.276, 0.448], [0.323, 0.424], [0.326, 0.312], [0.365, 0.271], [0.432, 0.271], [0.435, 0.308], [0.490, 0.312], [0.562, 0.350], [0.562, 0.378], [0.617, 0.412], [0.651, 0.401], [0.799, 0.485], [0.799, 0.550], [0.844, 0.564], [0.896, 0.606], [0.888, 0.653], [0.906, 0.709], [0.943, 0.732], [1.000, 0.732], [1.000, 1.000]]
+  leave_out:                 # people here are sitting, or the table hides their feet
+    middle_seat: [[0.312, 0.438], [0.320, 0.406], [0.354, 0.401], [0.372, 0.345], [0.396, 0.345], [0.417, 0.410], [0.440, 0.485], [0.443, 0.616], [0.417, 0.653], [0.365, 0.667], [0.333, 0.597]]
+    right_seat: [[0.417, 0.368], [0.482, 0.359], [0.482, 0.299], [0.549, 0.299], [0.552, 0.392], [0.539, 0.560], [0.508, 0.569], [0.451, 0.541], [0.424, 0.448]]
+    standing_table: [[0.755, 0.793], [0.768, 0.746], [0.802, 0.723], [0.839, 0.714], [0.885, 0.728], [0.914, 0.760], [0.923, 0.802], [0.917, 0.840], [0.938, 0.914], [0.945, 0.970], [0.932, 1.000], [0.750, 1.000], [0.781, 0.942], [0.802, 0.886], [0.771, 0.849]]
+  cell: 0.00625              # size of one square, as a fraction of the picture width
+  smooth: 0.012              # how far to spread each foot point, as a fraction of the picture width
+
+benchmark:
+  setups: [pytorch-cpu, pytorch-gpu, onnx-cpu, onnx-gpu]
+  warmup: 20                 # frames run first and not timed
+  frames: 300                # the same frames in every run, from the start of the chosen minute
+  runs: 3                    # an odd number: the middle run is published
+  # Height and width of the picture the ONNX model takes. PyTorch shrinks this clip's
+  # 1920x1072 frames to 640 wide and pads the height to a multiple of 32, which gives the same.
+  onnx_input: [384, 640]
+  results: results/speed.json

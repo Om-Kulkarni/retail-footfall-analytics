@@ -1,0 +1,19 @@
+name: Tests
+
+on: push
+
+permissions:
+  contents: read
+
+jobs:
+  tests:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.11"
+      # Installs only what the tests need. "-c" takes the versions from requirements.txt
+      # without installing the rest of it.
+      - run: pip install -c requirements.txt pytest pyyaml
+      - run: pytest

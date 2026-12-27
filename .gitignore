@@ -1,0 +1,15 @@
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+# large or licensed files stay out of git
+data/*
+!data/README.md
+weights/
+runs/
+*.pt
+*.onnx
+*.mp4
+*.avi
+*.mov
+outputs/
