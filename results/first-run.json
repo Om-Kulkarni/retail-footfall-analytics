@@ -1,5 +1,5 @@
 {
-  "about": "The first full run, kept unchanged as the starting point for the hand-count comparison. The report is private until then; its fingerprint shows it has not changed since.",
+  "about": "The first full run, kept unchanged as the starting point for the hand-count comparison. The report was kept private until the hand count was given; its fingerprint shows it has not changed since.",
   "commit": "e256e532193e1431a6e733d4583834a6bd2355ce",
   "commands": [
     "python track.py",

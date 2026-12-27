@@ -13,5 +13,3 @@ runs/
 *.avi
 *.mov
 outputs/
-# kept private until the hand count is compared
-results/report.json
