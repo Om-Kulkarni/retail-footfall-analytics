@@ -51,6 +51,7 @@ Both stay out of git.
 python report.py                # turn the published tracks into counts
 python track.py                 # find and follow people yourself, save the tracks
 python report.py --tracks outputs/tracks.csv   # turn your own tracks into counts
+python compare.py               # compare the counts with a hand count, see examples/README.md
 python export.py                # save the model as ONNX, needed by the benchmark
 python benchmark.py             # compare speeds
 streamlit run dashboard.py      # open the dashboard
@@ -62,3 +63,4 @@ model settings and limits. All but the dashboard take `--config` to use another 
 The published tracks are in `results/`, so `report.py` and the dashboard need no clip, weights or
 graphics card. `track.py` saves in `outputs/` and leaves the published tracks alone. Each report is
 saved beside its tracks file. The benchmark's results go in `benchmarks/`.
+`compare.py` reads and writes in `results/`.
