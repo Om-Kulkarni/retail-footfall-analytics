@@ -30,13 +30,17 @@ def crossing_direction(a: Point, b: Point, p1: Point, p2: Point) -> str:
 
 
 def point_in_polygon(p: Point, polygon: list[Point]) -> bool:
-    """Ray casting. Points on an edge may fall either way, which is fine for foot points."""
+    """Ray casting. A point exactly on an edge or corner is inside."""
     x, y = p
     inside = False
     n = len(polygon)
     for i in range(n):
         x1, y1 = polygon[i]
         x2, y2 = polygon[(i + 1) % n]
+        on_edge = (side((x1, y1), (x2, y2), p) == 0
+                   and min(x1, x2) <= x <= max(x1, x2) and min(y1, y2) <= y <= max(y1, y2))
+        if on_edge:
+            return True
         if (y1 > y) != (y2 > y):
             x_at_y = x1 + (y - y1) * (x2 - x1) / (y2 - y1)
             if x < x_at_y:

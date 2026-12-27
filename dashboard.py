@@ -33,8 +33,8 @@ c4.metric("Duration (s)", report["duration_s"])
 st.caption("One person can produce several tracks. The tracker gives a returning person a new ID.")
 
 st.subheader("Time at the counter")
-counter = report["counter"]
-st.write(f"{counter['visits']} visits, median {counter['median_s']} s, max {counter['max_s']} s")
+average = report["average_visit_s"]
+st.write(f"{report['counter_visits']} visits, " + ("no average" if average is None else f"average {average} s"))
 
 st.subheader("Where people stood")
 meta = read_meta(cfg["tracks_out"])

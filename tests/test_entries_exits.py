@@ -249,7 +249,7 @@ def test_hidden_feet_do_not_affect_counter_visits(tmp_path):
         "crossing": {"buffer_box_heights": 0.10, "max_gap_s": 1.0, "min_height_to_width": 2.2},
         "visit": {"min_s": 3.0, "max_absence_s": 2.0, "clip_edge_s": 2.0},
     })
-    assert report["counter"]["visits"] == 1
+    assert report["counter_visits"] == 1
 
 
 def test_frame_rate_and_resolution_do_not_change_the_events(report_for):

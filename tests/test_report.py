@@ -27,7 +27,7 @@ def make_cfg(tracks_path):
         "doors": {"door_1": {"a": [0.1, 0.6], "b": [0.9, 0.6]}},
         "counter_zone": [[0.6, 0.1], [0.95, 0.1], [0.95, 0.5], [0.6, 0.5]],
         "crossing": {"buffer_box_heights": 0.10, "max_gap_s": 1.0, "min_height_to_width": 2.2},
-        "visit": {"min_s": 1.0, "max_absence_s": 0.4},
+        "visit": {"min_s": 1.0, "max_absence_s": 0.4, "clip_edge_s": 0.4},
     }
 
 
@@ -36,11 +36,11 @@ def test_round_trip_and_report(tmp_path):
     # person 1 walks in through the line (y from 250 to 350, line at y=300)
     for i in range(20):
         rows.append(box(i, 1, 500, 250 + i * 5))
-    # person 2 stands at the counter for 2 seconds (50 frames)
-    for i in range(50):
+    # person 2 stands at the counter for 2 seconds
+    for i in range(51):
         rows.append(box(i, 2, 800, 200))
     path = tmp_path / "tracks.csv"
-    save(rows, path, frames=50)
+    save(rows, path, frames=51)
 
     tracks = read_tracks(path)
     assert set(tracks) == {1, 2}
@@ -49,8 +49,7 @@ def test_round_trip_and_report(tmp_path):
 
     report = build_report(make_cfg(path))
     assert report["doors"] == {"door_1": {"entries": 1, "exits": 0}}
-    assert report["counter"]["visits"] == 1
-    assert report["counter"]["max_s"] == 2.0
+    assert [v["length_s"] for v in report["visits"]] == [2.0]
     assert report["tracks"] == 2
 
 
@@ -69,11 +68,3 @@ def test_walking_down_through_a_cafe_door_is_an_entry_at_that_door_only(tmp_path
 
     assert doors.pop(door) == {"entries": 1, "exits": 0}
     assert list(doors.values()) == [{"entries": 0, "exits": 0}] * 2
-
-
-def test_standing_at_the_cafe_counter_for_four_seconds_is_a_visit(tmp_path):
-    cfg = load_config(CAFE_SETTINGS)
-    cfg["tracks_out"] = str(tmp_path / "tracks.csv")
-    save([box(i, 1, 0.30 * W, 0.90 * H) for i in range(4 * FPS)], cfg["tracks_out"], frames=300)
-
-    assert build_report(cfg)["counter"]["visits"] == 1

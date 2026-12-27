@@ -6,7 +6,6 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 from math import dist
-from statistics import mean, median
 from typing import NamedTuple
 
 from .geometry import Point, crossing_direction, point_in_polygon, segments_cross, side
@@ -48,11 +47,18 @@ class Event:
 
 @dataclass
 class Visit:
+    """One track's stay in the counter zone. Times are in seconds from frame 0."""
     track_id: int
-    zone: str
-    enter_frame: int
-    exit_frame: int
-    seconds: float
+    start_s: float    # first and last time the track was seen in the zone
+    end_s: float
+    length_s: float   # from start to end, including brief absences
+    cut_off_start: bool   # already under way when the clip starts
+    cut_off_end: bool     # still under way when the clip ends
+
+    @property
+    def cut_off(self) -> bool:
+        """The real length is only known to be at least length_s."""
+        return self.cut_off_start or self.cut_off_end
 
 
 def door_events(
@@ -110,52 +116,40 @@ def _crossing_time(a: Point, b: Point, before: Position, after: Position, fps: f
     return (before.frame + d1 / (d1 - d2) * (after.frame - before.frame)) / fps
 
 
-def zone_dwell(
+def zone_visits(
     tracks: Tracks,
-    polygon: list[Point],
-    zone: str,
+    zone: list[Point],
     fps: float,
-    min_dwell_s: float = 1.0,
-    max_gap_frames: int = 10,
+    min_s: float,
+    max_absence_s: float,
+    clip_edge_s: float,
+    last_frame: int,
 ) -> list[Visit]:
-    """Visits of each track inside a polygon, merged across short tracker dropouts."""
-    if fps <= 0:
-        raise ValueError("fps must be positive")
+    """Stays of at least min_s in the zone, in time order.
+
+    Being outside the zone or not tracked for up to max_absence_s stays in the same visit.
+
+    A visit is cut off when the track was in the zone within clip_edge_s of the clip's first or
+    last frame and was not seen outside the zone in between. Only the time from the first to the
+    last sighting in the zone counts towards its length.
+    """
     visits: list[Visit] = []
-    for track_id, pts in tracks.items():
-        start: int | None = None
-        last_inside: int | None = None
-
-        def close() -> None:
-            nonlocal start, last_inside
-            if start is not None and last_inside is not None:
-                seconds = (last_inside - start + 1) / fps
-                if seconds >= min_dwell_s:
-                    visits.append(Visit(track_id, zone, start, last_inside, seconds))
-            start = None
-            last_inside = None
-
-        for position in pts:
-            frame = position.frame
-            if last_inside is not None and frame - last_inside > max_gap_frames:
-                close()
-            if point_in_polygon(position.foot, polygon):
-                if start is None:
-                    start = frame
-                last_inside = frame
-        close()
-    visits.sort(key=lambda v: (v.enter_frame, v.track_id))
-    return visits
-
-
-def summarize_visits(visits: list[Visit]) -> dict:
-    """Headline numbers for one zone."""
-    if not visits:
-        return {"visits": 0, "mean_s": 0.0, "median_s": 0.0, "max_s": 0.0}
-    secs = [v.seconds for v in visits]
-    return {
-        "visits": len(visits),
-        "mean_s": round(mean(secs), 2),
-        "median_s": round(median(secs), 2),
-        "max_s": round(max(secs), 2),
-    }
+    for track_id, positions in tracks.items():
+        inside = [p.frame for p in positions if point_in_polygon(p.foot, zone)]
+        stays: list[list[int]] = []   # first and last frame in the zone
+        for frame in inside:
+            if stays and (frame - stays[-1][1]) / fps <= max_absence_s:
+                stays[-1][1] = frame
+            else:
+                stays.append([frame, frame])
+        for first, last in stays:
+            length_s = (last - first) / fps
+            if length_s < min_s:
+                continue
+            visits.append(Visit(
+                track_id, first / fps, last / fps, length_s,
+                # The track's first position being in the zone means it was not seen outside before.
+                cut_off_start=first == positions[0].frame and first / fps <= clip_edge_s,
+                cut_off_end=last == positions[-1].frame and (last_frame - last) / fps <= clip_edge_s,
+            ))
+    return sorted(visits, key=lambda v: (v.start_s, v.track_id))
