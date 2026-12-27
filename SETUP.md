@@ -1,0 +1,60 @@
+# Setup
+
+Needs Python 3.11. Run every command from the top of the repo.
+
+```
+python -m venv .venv
+.venv\Scripts\activate          # Windows
+source .venv/bin/activate       # Linux and macOS
+```
+
+## Install
+
+**With an NVIDIA graphics card**, install the GPU build of PyTorch first:
+
+```
+pip install torch==2.14.1 torchvision==0.29.1 --index-url https://download.pytorch.org/whl/cu126
+```
+
+**Everyone:**
+
+```
+pip install -r requirements.txt
+```
+
+**With an NVIDIA graphics card**, then swap ONNX Runtime for its GPU build. The two cannot be
+installed side by side:
+
+```
+pip uninstall -y onnxruntime
+pip install onnxruntime-gpu==1.32.0
+```
+
+To run only the tests, you need no model, video or graphics card:
+
+```
+pip install -c requirements.txt pytest pyyaml
+pytest
+```
+
+## Get the clip and the weights
+
+- Clip: see [data/README.md](data/README.md).
+- Weights: download [yolo26s.pt](https://github.com/ultralytics/assets/releases/download/v8.4.0/yolo26s.pt)
+  from Ultralytics and save it as `weights/yolo26s.pt`.
+
+Both stay out of git.
+
+## Run
+
+```
+python track.py                 # find and follow people, save the tracks
+python report.py                # turn the tracks into counts
+python export.py                # save the model as ONNX, needed by the benchmark
+python benchmark.py             # compare speeds
+streamlit run dashboard.py      # open the dashboard
+```
+
+The scripts read `configs/meva-cafe.yaml`, which holds the door lines, counter zone, chosen minute,
+model settings and limits. All but the dashboard take `--config` to use another file. Results are
+saved in `outputs/`, and the benchmark's in `benchmarks/`.

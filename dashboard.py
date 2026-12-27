@@ -1,8 +1,8 @@
 """Small Streamlit dashboard over the report and tracks.
 
-    streamlit run src/footfall/dashboard.py
+    streamlit run dashboard.py
 
-Needs the `dashboard` extra and a finished run (footfall.track then footfall.report).
+Needs a finished run (track.py then report.py).
 """
 from __future__ import annotations
 
@@ -16,26 +16,25 @@ from footfall.config import load_config
 from footfall.io import read_meta, read_tracks
 
 st.set_page_config(page_title="Footfall analytics", layout="wide")
-cfg = load_config("configs/demo.yaml")
+cfg = load_config("configs/meva-cafe.yaml")
 report_path = Path(cfg["tracks_out"]).with_name("report.json")
 
 st.title("Retail footfall and dwell time")
 if not report_path.exists():
-    st.warning("No report yet. Run `python -m footfall.track` and `python -m footfall.report` first.")
+    st.warning("No report yet. Run `python track.py` and `python report.py` first.")
     st.stop()
 
 report = json.loads(report_path.read_text())
 c1, c2, c3, c4 = st.columns(4)
-c1.metric("In", report["line"]["in"])
-c2.metric("Out", report["line"]["out"])
+c1.metric("In", sum(d["in"] for d in report["doors"].values()))
+c2.metric("Out", sum(d["out"] for d in report["doors"].values()))
 c3.metric("Tracks", report["tracks"])
 c4.metric("Duration (s)", report["duration_s"])
-st.caption("Unique people is an upper bound. The tracker gives a returning person a new ID.")
+st.caption("One person can produce several tracks. The tracker gives a returning person a new ID.")
 
-st.subheader("Dwell time by zone")
-for name, z in report["zones"].items():
-    st.write(f"**{name}**: {z['visits']} visits, {z['unique_visitors']} visitors, "
-             f"median {z['median_s']} s, max {z['max_s']} s")
+st.subheader("Time at the counter")
+counter = report["counter"]
+st.write(f"{counter['visits']} visits, median {counter['median_s']} s, max {counter['max_s']} s")
 
 st.subheader("Where people stood")
 meta = read_meta(cfg["tracks_out"])

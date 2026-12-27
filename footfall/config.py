@@ -8,7 +8,7 @@ from .geometry import Point
 
 
 def load_config(path: str | Path) -> dict:
-    return yaml.safe_load(Path(path).read_text())
+    return yaml.safe_load(Path(path).read_text(encoding="utf-8"))
 
 
 def to_pixels(points: list[list[float]], width: int, height: int) -> list[Point]:

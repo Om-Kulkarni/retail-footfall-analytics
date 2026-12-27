@@ -1,9 +1,9 @@
 """Benchmark the detector across backends on the same frames.
 
-    python -m footfall.benchmark --config configs/demo.yaml
+    python benchmark.py --config configs/meva-cafe.yaml
 
 Each backend times the whole per-frame call (preprocess, model, NMS) on the same frames from
-the demo video, after a warmup. It writes benchmarks/results.json and prints a Markdown table
+the chosen part of the clip, after a warmup. It writes benchmarks/results.json and prints a Markdown table
 for the README. Backends that are not available on the machine are reported as skipped,
 never filled in. Only commit numbers this script printed on your own hardware.
 
@@ -18,7 +18,8 @@ import statistics
 import time
 from pathlib import Path
 
-from .config import load_config
+from footfall.config import load_config
+from footfall.video import read_frames
 
 BACKENDS = {
     "pytorch-cpu": ("pt", "cpu"),
@@ -28,22 +29,6 @@ BACKENDS = {
 }
 
 
-def load_frames(video: str, count: int):
-    import cv2
-
-    cap = cv2.VideoCapture(video)
-    frames = []
-    while len(frames) < count:
-        ok, frame = cap.read()
-        if not ok:
-            break
-        frames.append(frame)
-    cap.release()
-    if not frames:
-        raise SystemExit(f"No frames read from {video}")
-    return frames
-
-
 def bench_one(name: str, cfg: dict, frames: list, warmup: int) -> dict:
     import psutil
     from ultralytics import YOLO
@@ -51,7 +36,7 @@ def bench_one(name: str, cfg: dict, frames: list, warmup: int) -> dict:
     kind, device = BACKENDS[name]
     weights = cfg["weights"] if kind == "pt" else Path(cfg["weights"]).with_suffix(".onnx").as_posix()
     if kind == "onnx" and not Path(weights).exists():
-        return {"backend": name, "status": "skipped", "reason": f"{weights} not found, run footfall.export"}
+        return {"backend": name, "status": "skipped", "reason": f"{weights} not found, run export.py"}
     if device == 0:
         try:
             import torch
@@ -103,7 +88,7 @@ def to_markdown(results: list[dict]) -> str:
 def run(config_path: str) -> None:
     cfg = load_config(config_path)
     bcfg = cfg["benchmark"]
-    frames = load_frames(cfg["video"], bcfg["frames"])
+    frames = list(read_frames(cfg["video"], cfg["start_s"], bcfg["frames"]))
     results = [bench_one(b, cfg, frames, bcfg["warmup"]) for b in bcfg["backends"]]
     out = {
         "machine": platform.platform(),
@@ -119,5 +104,5 @@ def run(config_path: str) -> None:
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser()
-    parser.add_argument("--config", default="configs/demo.yaml")
+    parser.add_argument("--config", default="configs/meva-cafe.yaml")
     run(parser.parse_args().config)

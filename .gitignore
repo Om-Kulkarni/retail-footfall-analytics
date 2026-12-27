@@ -2,13 +2,14 @@
 __pycache__/
 *.pyc
 .pytest_cache/
-*.egg-info/
 # large or licensed files stay out of git
-data/*.mp4
-data/*.avi
-data/*.mov
+data/*
+!data/README.md
+weights/
 runs/
 *.pt
 *.onnx
-outputs/*
-!outputs/.gitkeep
+*.mp4
+*.avi
+*.mov
+outputs/

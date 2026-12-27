@@ -1,18 +1,24 @@
-# Footage
+# The clip
 
-Put one short clip at `data/demo.mp4`. It is gitignored, so the video never gets committed.
+The project uses one clip from the [MEVA dataset](https://mevadata.org):
 
-Pick footage you are allowed to use, and check the licence before you publish any frame of it.
+`2018-03-15.15-40-00.15-45-00.school.G421.r13`
 
-| Source | Licence to check | Notes |
-|---|---|---|
-| Pexels or Pixabay videos (search "shop interior", "retail store", "queue", "supermarket") | Their free licence allows use in a project like this. Read the current terms on the page you download from. | Easiest. Look for a fixed camera from above the entrance or a counter. |
-| MOT17 or MOT20 (motchallenge.net) | CC BY-NC-SA, non-commercial only | Good for tracking quality. Fine for a private demo, but check before showing it on a public portfolio. |
-| Your own recording | Yours | Best option. A 60 to 90 second clip of a doorway or desk, with people who agreed to be filmed. No faces needed, a side or overhead angle is fine. |
+It is five minutes long, 1920x1072 at 30 frames per second. Only 1:00 to 2:00 is used.
 
-What makes a good clip:
-- A fixed camera, 1 to 3 minutes long, 25 or 30 fps.
-- A clear line people cross (a door or a gap) and an area where people stop (a counter, a display).
-- Between 5 and 30 people in total. More than that makes ID switches hard to review by hand.
+1. Download [the .avi file](https://mevadata-public-01.s3.amazonaws.com/drops-123-r13/2018-03-15/15/2018-03-15.15-40-00.15-45-00.school.G421.r13.avi)
+   (about 150 MB) from MEVA's public storage.
+2. Save it as an MP4 in this folder. This copies the video without changing the picture:
 
-Before you trust the numbers, count the crossings by hand on the same clip and write both numbers in the README.
+   ```
+   ffmpeg -i 2018-03-15.15-40-00.15-45-00.school.G421.r13.avi -c copy data/meva-cafe.mp4
+   ```
+
+   Without ffmpeg, put the `.avi` file here and change `video:` in `configs/meva-cafe.yaml` to its name.
+
+Videos in this folder are ignored by git.
+
+## Licence
+
+MEVA video is licensed under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Credit MEVA if
+you publish anything made from it, and say what you changed.

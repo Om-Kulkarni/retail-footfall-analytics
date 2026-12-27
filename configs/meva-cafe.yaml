@@ -1,0 +1,51 @@
+# Settings for the café clip. See data/README.md for how to get it.
+# Positions are fractions of the frame width and height. Limits are in seconds or fractions,
+# so nothing here depends on the frame rate or resolution.
+video: data/meva-cafe.mp4
+start_s: 60                  # the chosen minute starts at 1:00 in the clip
+frames: 1800                 # one minute at 30 frames per second
+
+weights: weights/yolo26s.pt  # see SETUP.md
+imgsz: 640
+conf: 0.30
+tracker: bytetrack.yaml      # ships with ultralytics
+person_class_id: 0           # COCO "person"
+
+tracks_out: outputs/tracks.csv
+annotated_out: outputs/annotated.mp4   # set to null to skip writing video
+
+# Door lines run left to right. The room is below each line in the picture, so crossing
+# downwards is an entry. These positions are final: do not adjust them to match a hand count.
+doors:
+  door_1:                    # nearest
+    a: [0.646, 0.431]
+    b: [0.792, 0.522]
+  door_2:                    # middle
+    a: [0.471, 0.328]
+    b: [0.560, 0.371]
+  door_3:                    # far
+    a: [0.336, 0.302]
+    b: [0.409, 0.315]
+
+counter_zone: [[0.180, 1.0], [0.180, 0.840], [0.224, 0.746], [0.375, 0.746], [0.375, 1.0]]
+
+# Limits for entries and exits
+crossing:
+  buffer_box_heights: 0.10   # buffer on each side of a line, as a fraction of the box height
+  max_gap_s: 1.0             # a track lost for longer than this during a crossing does not count
+  min_height_to_width: 2.2   # skip boxes less tall than this: the feet are hidden
+
+# Limits for counter visits
+visit:
+  min_s: 3.0                 # shorter stays are not visits
+  max_absence_s: 2.0         # a longer absence starts a new visit
+  clip_edge_s: 2.0           # in the zone this close to the clip's start or end: cut off
+
+# Limits for the hand-count comparison
+comparison:
+  max_time_difference_s: 2.0 # entries and exits further apart than this do not match
+
+benchmark:
+  frames: 300
+  backends: [pytorch-cpu, pytorch-cuda, onnx-cpu, onnx-cuda]
+  warmup: 20
