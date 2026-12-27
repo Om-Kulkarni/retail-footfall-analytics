@@ -317,9 +317,9 @@ def test_a_file_that_is_not_a_comparison_is_refused(content):
 
 # The script
 
-def run_script(*args):
+def run_script(*args, folder=ROOT):
     return subprocess.run([sys.executable, str(ROOT / "compare.py"), *map(str, args)],
-                          cwd=ROOT, capture_output=True, text=True, encoding="utf-8")
+                          cwd=folder, capture_output=True, text=True, encoding="utf-8")
 
 
 def test_the_script_writes_the_comparison_for_the_documented_example(tmp_path):
@@ -331,6 +331,27 @@ def test_the_script_writes_the_comparison_for_the_documented_example(tmp_path):
     result = json.loads(out.read_text(encoding="utf-8"))
     assert result["entries"]["matched"] == 1
     assert result["left_out"] == []
+
+
+def test_the_comparison_is_saved_beside_its_report(tmp_path):
+    (tmp_path / "results").mkdir()
+    (tmp_path / "outputs").mkdir()
+    published = tmp_path / "results" / "comparison.json"
+    published.write_text("the published one", encoding="utf-8")
+    (tmp_path / "results" / "hand_count.csv").write_text(f"{IN_MINUTE}\nentry,1,4,,\n", encoding="utf-8")
+    report = json.dumps(made_up_report([crossing("entry", 1, 4)]))
+    for folder in ("results", "outputs"):
+        (tmp_path / folder / "report.json").write_text(report, encoding="utf-8")
+    config = ROOT / "configs" / "meva-cafe.yaml"
+
+    done = run_script("--config", config, "--report", "outputs/report.json", folder=tmp_path)
+    assert done.returncode == 0, done.stderr
+    assert json.loads((tmp_path / "outputs" / "comparison.json").read_text(encoding="utf-8"))["entries"]["matched"] == 1
+    assert published.read_text(encoding="utf-8") == "the published one"
+
+    done = run_script("--config", config, folder=tmp_path)
+    assert done.returncode == 0, done.stderr
+    assert json.loads(published.read_text(encoding="utf-8"))["entries"]["matched"] == 1
 
 
 def test_the_script_says_what_to_do_when_a_file_is_missing(tmp_path):

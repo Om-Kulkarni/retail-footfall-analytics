@@ -5,6 +5,7 @@ Positions along the minute are fractions: 0 is its start and 1 its end.
 from __future__ import annotations
 
 import math
+from pathlib import Path
 
 from .analytics import Tracks
 from .geometry import point_in_polygon
@@ -134,6 +135,14 @@ def _smooth(grid: list[list[float]], distance: float) -> list[list[float]]:
 
 
 # Hand-count comparison
+
+def compare_command(report_path: Path) -> str:
+    """The command that compares this report, and saves the result where the dashboard looks for it."""
+    report = report_path.as_posix()
+    if report == "results/report.json":      # what compare.py reads by default
+        return "python compare.py"
+    return f'python compare.py --report "{report}"' if " " in report else f"python compare.py --report {report}"
+
 
 def comparison_rows(comparison: dict) -> list[tuple]:
     """By hand, tool, matched, missed and false for each kind of event."""

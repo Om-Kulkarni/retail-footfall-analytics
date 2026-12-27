@@ -54,6 +54,7 @@ python report.py                # turn the published tracks into counts
 python track.py                 # find and follow people yourself, save the tracks
 python report.py --tracks outputs/tracks.csv   # turn your own tracks into counts
 python compare.py               # compare the counts with a hand count, see examples/README.md
+python compare.py --report outputs/report.json   # compare the counts from your own tracks
 python blur.py                  # blur every face, needs the clip and ffmpeg
 python annotate.py              # make the annotated video, needs the blurred minute and ffmpeg
 python export.py                # save the model as ONNX, needed by the benchmark
@@ -71,7 +72,10 @@ model settings and limits. All take `--config` to use another file; the dashboar
 The published tracks and the room picture are in `results/`, so `report.py` and the dashboard need no clip, weights or
 graphics card. `track.py` saves in `outputs/` and leaves the published tracks alone. Each report is
 saved beside its tracks file. The benchmark saves `results/speed.json`.
-`compare.py` reads and writes in `results/`.
+
+`compare.py` saves the comparison beside the report it compares, so comparing your own tracks leaves the
+published one alone. It reads the hand count from `results/hand_count.csv`, or from the file given with
+`--hand-count`.
 
 `blur.py` saves the blurred minute and a blurred picture of the room in `outputs/blurred/`. Anything
 you publish must be made from those two files, never from the clip. `room_picture.py` uses the blurred

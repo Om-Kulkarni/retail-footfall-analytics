@@ -1,9 +1,11 @@
 """What the dashboard shows for a given report, comparison and tracks. No Streamlit needed."""
+from pathlib import Path
+
 import pytest
 
 from footfall.analytics import Position
-from footfall.dashboard import (clock, comparison_rows, door_rows, floor_time, main_numbers, time_ticks,
-                                unmatched, visit_rows)
+from footfall.dashboard import (clock, compare_command, comparison_rows, door_rows, floor_time, main_numbers,
+                                time_ticks, unmatched, visit_rows)
 
 
 def visit(start_s, end_s, at_start=False, at_end=False):
@@ -168,3 +170,12 @@ def test_unmatched_events_are_named_with_their_time():
         missed=[{"type": "entry", "door": "door_2", "start_s": 38.24, "end_s": None}],
         false=[{"type": "counter_visit", "door": None, "start_s": 4.0, "end_s": 9.0}])
     assert unmatched(comparison) == {"missed": ["entry at door 2, 0:38.2"], "false": ["counter visit from 0:04.0"]}
+
+
+@pytest.mark.parametrize("report, command", [
+    ("results/report.json", "python compare.py"),
+    ("outputs/report.json", "python compare.py --report outputs/report.json"),
+    ("my runs/report.json", 'python compare.py --report "my runs/report.json"'),
+])
+def test_the_advice_compares_the_report_on_the_page(report, command):
+    assert compare_command(Path(report)) == command

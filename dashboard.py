@@ -21,8 +21,8 @@ from PIL import Image
 
 from footfall.compare import comparison_problem
 from footfall.config import load_config
-from footfall.dashboard import (clock, comparison_rows, door_rows, floor_time, main_numbers, time_ticks,
-                                unmatched, visit_rows)
+from footfall.dashboard import (clock, compare_command, comparison_rows, door_rows, floor_time, main_numbers,
+                                time_ticks, unmatched, visit_rows)
 from footfall.io import read_meta, read_tracks
 
 HEAT_COLOURS = ["#9dc8f7", "#519ced", "#2370cd", "#0e3d7e"]   # light to dark: little time to much
@@ -183,18 +183,19 @@ def heatmap(tracks_path: Path, cfg: dict) -> str:
         f'{",".join(HEAT_COLOURS)})"></div><span>More time</span></div>')
 
 
-def hand_count(comparison: dict | None, report: dict) -> str:
+def hand_count(comparison: dict | None, report: dict, report_path: Path) -> str:
+    command = f"<code>{escape(compare_command(report_path))}</code>"
     title = "Checked against a hand count"
     limits = ('<p class="soft gap">Limits: one minute of one clip, chosen because it tracks well. '
               'Too few events for an accuracy percentage. One person did the counting.</p>')
     if comparison is None:
         return card(title, "One person counts the same minute without seeing these results",
                     '<span class="pending">Pending</span><p class="gap">The hand count has not been added yet. '
-                    'The comparison will appear here after <code>python compare.py</code>.</p>' + limits)
+                    f'The comparison will appear here after {command}.</p>' + limits)
     if problem := comparison_problem(comparison, report):
         return card(title, "One person counted the same minute before seeing the results",
                     '<span class="pending">Out of date</span><p class="gap">The saved '
-                    f'comparison {problem}. Run <code>python compare.py</code> again.</p>' + limits)
+                    f'comparison {problem}. Run {command} again.</p>' + limits)
     head = "".join(f"<th>{c}</th>" for c in ("", "By hand", "Tool", "Matched", "Missed", "False"))
     rows = "".join("<tr>" + "".join(f"<td>{v}</td>" for v in row) + "</tr>" for row in comparison_rows(comparison))
     notes = ['Missed: only in the hand count. False: only in the tool\'s results.']
@@ -264,7 +265,7 @@ def main() -> None:
         'Crossings are counted, not different people: someone who leaves and comes back counts again.</p>'
         f'{numbers(report)}'
         f'<div class="grid two">{visits(report)}{heatmap(tracks_path, cfg)}'
-        f'{doors(report)}{hand_count(comparison, report)}</div>{tables(report)}</div>')
+        f'{doors(report)}{hand_count(comparison, report, report_path)}</div>{tables(report)}</div>')
 
 
 main()

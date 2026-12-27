@@ -41,5 +41,5 @@ If a row is unclear, the script stops and names the row and what is wrong.
 - Events outside the chosen minute are left out. A visit already under way when the minute starts, or still
   under way when it ends, counts, but its length is not compared.
 
-The result goes in `results/comparison.json`. Its shape is described in
-[footfall/compare.py](../footfall/compare.py).
+The result is saved as `comparison.json` beside the report, so in `results/` for the published one.
+Its shape is described in [footfall/compare.py](../footfall/compare.py).

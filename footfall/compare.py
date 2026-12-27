@@ -165,7 +165,7 @@ def _with_clip_time(event: dict, clip_start_s: float) -> dict:
     return {**event, "clip_time": f"{'-' if tenths < 0 else ''}{minutes}:{rest / 10:04.1f}"}
 
 
-# The hand-count table
+# A saved comparison
 
 def comparison_problem(comparison: dict, report: dict) -> str | None:
     """Why this comparison cannot be shown with this report, or None if it can."""
@@ -184,6 +184,8 @@ def comparison_problem(comparison: dict, report: dict) -> str | None:
         return "was made from a different report"
     return None
 
+
+# The hand-count table
 
 def read_hand_count(path: str | Path, doors: list[str], clip_start_s: float) -> tuple[list[dict], list[str]]:
     """The table's events, in seconds from the start of the minute, and its notes on the whole count.
