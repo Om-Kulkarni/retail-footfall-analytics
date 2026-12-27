@@ -30,7 +30,7 @@ def report_for(tmp_path):
         write_tracks(rows, tracks_file, {"video": "made-up", "width": width, "height": height,
                                          "fps": fps, "frames": 1500})
         return build_report({
-            "tracks_out": str(tracks_file),
+            "tracks": str(tracks_file),
             "doors": doors,
             "counter_zone": [[0.0, 0.0], [0.01, 0.0], [0.01, 0.01]],   # out of everyone's way
             "crossing": {"buffer_box_heights": 0.10, "max_gap_s": 1.0, "min_height_to_width": 2.2},
@@ -244,7 +244,7 @@ def test_hidden_feet_do_not_affect_counter_visits(tmp_path):
     write_tracks(rows, tmp_path / "tracks.csv", {"video": "made-up", "width": 1000, "height": 500,
                                                  "fps": 25, "frames": 1500})
     report = build_report({
-        "tracks_out": str(tmp_path / "tracks.csv"), "doors": DOOR,
+        "tracks": str(tmp_path / "tracks.csv"), "doors": DOOR,
         "counter_zone": [[0.4, 0.7], [0.6, 0.7], [0.6, 0.9], [0.4, 0.9]],
         "crossing": {"buffer_box_heights": 0.10, "max_gap_s": 1.0, "min_height_to_width": 2.2},
         "visit": {"min_s": 3.0, "max_absence_s": 2.0, "clip_edge_s": 2.0},

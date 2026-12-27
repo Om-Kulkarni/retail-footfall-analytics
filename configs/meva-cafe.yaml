@@ -11,8 +11,8 @@ conf: 0.30
 tracker: bytetrack.yaml      # ships with ultralytics
 person_class_id: 0           # COCO "person"
 
-tracks_out: outputs/tracks.csv
-annotated_out: outputs/annotated.mp4   # set to null to skip writing video
+tracks: results/tracks.csv       # the published tracks, read by everything after track.py
+tracks_out: outputs/tracks.csv   # where track.py saves a new run, so it cannot replace those
 
 # Door lines run left to right. The room is below each line in the picture, so crossing
 # downwards is an entry. These positions are final: do not adjust them to match a hand count.

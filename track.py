@@ -9,7 +9,6 @@ from __future__ import annotations
 import argparse
 from pathlib import Path
 
-import cv2
 from ultralytics import YOLO
 
 from footfall.config import load_config
@@ -24,14 +23,6 @@ def run(config_path: str) -> Path:
     if not Path(cfg["weights"]).exists():
         raise SystemExit(f"Cannot find {cfg['weights']}. See SETUP.md for how to get the weights.")
     model = YOLO(cfg["weights"])
-
-    writer = None
-    annotated_out = cfg.get("annotated_out")
-    if annotated_out:
-        Path(annotated_out).parent.mkdir(parents=True, exist_ok=True)
-        writer = cv2.VideoWriter(
-            annotated_out, cv2.VideoWriter_fourcc(*"mp4v"), info["fps"], (info["width"], info["height"])
-        )
 
     rows: list[dict] = []
     for frame_idx, frame in enumerate(read_frames(video, cfg["start_s"], cfg["frames"])):
@@ -58,15 +49,12 @@ def run(config_path: str) -> Path:
                         "conf": round(conf, 3),
                     }
                 )
-        if writer is not None:
-            writer.write(result.plot())
-    if writer is not None:
-        writer.release()
 
-    meta = {"video": video, "start_s": cfg["start_s"], **info, "frames": cfg["frames"]}
+    # Only the clip's file name, because this file is published and a full path is private.
+    meta = {"video": Path(video).name, "start_s": cfg["start_s"], **info, "frames": cfg["frames"]}
     out = Path(cfg["tracks_out"])
     write_tracks(rows, out, meta)
-    print(f"{cfg['frames']} frames, {len(rows)} detections written to {out}")
+    print(f"{cfg['frames']} frames tracked on {model.predictor.device}, saved to {out}")
     return out
 
 

@@ -1,4 +1,8 @@
-"""Reading and writing the tracks file. Plain CSV so the output is easy to inspect."""
+"""Reading and writing the tracks file. Plain CSV so the output is easy to inspect.
+
+Files are written with "\n" line endings everywhere, so their fingerprints do not depend on the
+operating system.
+"""
 from __future__ import annotations
 
 import csv
@@ -14,10 +18,14 @@ def write_tracks(rows: list[dict], path: str | Path, meta: dict) -> None:
     path = Path(path)
     path.parent.mkdir(parents=True, exist_ok=True)
     with path.open("w", newline="") as fh:
-        writer = csv.DictWriter(fh, fieldnames=FIELDS)
+        writer = csv.DictWriter(fh, fieldnames=FIELDS, lineterminator="\n")
         writer.writeheader()
         writer.writerows(rows)
-    path.with_suffix(".meta.json").write_text(json.dumps(meta, indent=2))
+    write_json(meta, path.with_suffix(".meta.json"))
+
+
+def write_json(data: dict, path: str | Path) -> None:
+    Path(path).write_text(json.dumps(data, indent=2) + "\n", encoding="utf-8", newline="\n")
 
 
 def read_meta(path: str | Path) -> dict:

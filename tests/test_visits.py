@@ -37,7 +37,7 @@ def report_for(tmp_path):
             "crossing": {"buffer_box_heights": 0.10, "max_gap_s": 1.0, "min_height_to_width": 2.2},
             "visit": {"min_s": 3.0, "max_absence_s": 2.0, "clip_edge_s": 2.0},
             **settings,
-            "tracks_out": str(tracks_file),
+            "tracks": str(tracks_file),
         })
     return run
 

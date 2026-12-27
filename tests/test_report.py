@@ -23,7 +23,7 @@ def save(rows, path, frames):
 
 def make_cfg(tracks_path):
     return {
-        "tracks_out": str(tracks_path),
+        "tracks": str(tracks_path),
         "doors": {"door_1": {"a": [0.1, 0.6], "b": [0.9, 0.6]}},
         "counter_zone": [[0.6, 0.1], [0.95, 0.1], [0.95, 0.5], [0.6, 0.5]],
         "crossing": {"buffer_box_heights": 0.10, "max_gap_s": 1.0, "min_height_to_width": 2.2},
@@ -61,8 +61,8 @@ def test_round_trip_and_report(tmp_path):
 ])
 def test_walking_down_through_a_cafe_door_is_an_entry_at_that_door_only(tmp_path, door, x, y):
     cfg = load_config(CAFE_SETTINGS)
-    cfg["tracks_out"] = str(tmp_path / "tracks.csv")
-    save([box(i, 1, x * W, y * H - 20 + 2 * i + 0.5) for i in range(21)], cfg["tracks_out"], frames=21)
+    cfg["tracks"] = str(tmp_path / "tracks.csv")
+    save([box(i, 1, x * W, y * H - 20 + 2 * i + 0.5) for i in range(21)], cfg["tracks"], frames=21)
 
     doors = build_report(cfg)["doors"]
 

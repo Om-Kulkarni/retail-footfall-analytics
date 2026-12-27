@@ -2,7 +2,7 @@
 
     streamlit run dashboard.py
 
-Needs a finished run (track.py then report.py).
+Needs a report (report.py).
 """
 from __future__ import annotations
 
@@ -17,11 +17,11 @@ from footfall.io import read_meta, read_tracks
 
 st.set_page_config(page_title="Footfall analytics", layout="wide")
 cfg = load_config("configs/meva-cafe.yaml")
-report_path = Path(cfg["tracks_out"]).with_name("report.json")
+report_path = Path(cfg["tracks"]).with_name("report.json")
 
 st.title("Retail footfall and dwell time")
 if not report_path.exists():
-    st.warning("No report yet. Run `python track.py` and `python report.py` first.")
+    st.warning("No report yet. Run `python report.py` first.")
     st.stop()
 
 report = json.loads(report_path.read_text())
@@ -37,8 +37,8 @@ average = report["average_visit_s"]
 st.write(f"{report['counter_visits']} visits, " + ("no average" if average is None else f"average {average} s"))
 
 st.subheader("Where people stood")
-meta = read_meta(cfg["tracks_out"])
-tracks = read_tracks(cfg["tracks_out"])
+meta = read_meta(cfg["tracks"])
+tracks = read_tracks(cfg["tracks"])
 xs = np.array([p.foot[0] for pts in tracks.values() for p in pts])
 ys = np.array([p.foot[1] for pts in tracks.values() for p in pts])
 heat, _, _ = np.histogram2d(ys, xs, bins=(36, 64), range=[[0, meta["height"]], [0, meta["width"]]])

@@ -31,8 +31,8 @@ from .io import read_meta, read_tracks
 
 
 def build_report(cfg: dict) -> dict:
-    tracks = read_tracks(cfg["tracks_out"])
-    meta = read_meta(cfg["tracks_out"])
+    tracks = read_tracks(cfg["tracks"])
+    meta = read_meta(cfg["tracks"])
     w, h, fps = meta["width"], meta["height"], meta["fps"]
 
     events = []
