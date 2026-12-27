@@ -50,6 +50,7 @@ Both stay out of git.
 ```
 python track.py                 # find and follow people, save the tracks
 python report.py                # turn the tracks into counts
+python compare.py               # compare the counts with a hand count, see examples/README.md
 python export.py                # save the model as ONNX, needed by the benchmark
 python benchmark.py             # compare speeds
 streamlit run dashboard.py      # open the dashboard
@@ -58,3 +59,4 @@ streamlit run dashboard.py      # open the dashboard
 The scripts read `configs/meva-cafe.yaml`, which holds the door lines, counter zone, chosen minute,
 model settings and limits. All but the dashboard take `--config` to use another file. Results are
 saved in `outputs/`, and the benchmark's in `benchmarks/`.
+`compare.py` reads and writes in `results/`.
