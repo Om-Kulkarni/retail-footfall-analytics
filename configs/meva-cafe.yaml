@@ -1,6 +1,6 @@
 # Settings for the café clip. See data/README.md for how to get it.
-# Positions are fractions of the frame width and height. Limits are in seconds or fractions,
-# so nothing here depends on the frame rate or resolution.
+# Positions are fractions of the frame width and height. Limits are in seconds or fractions, so they
+# do not depend on the frame rate or resolution. `frames` does: it is the chosen length times the frame rate.
 video: data/meva-cafe.mp4
 start_s: 60                  # the chosen minute starts at 1:00 in the clip
 frames: 1800                 # one minute at 30 frames per second
