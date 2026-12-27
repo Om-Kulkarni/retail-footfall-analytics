@@ -52,6 +52,7 @@ python report.py                # turn the published tracks into counts
 python track.py                 # find and follow people yourself, save the tracks
 python report.py --tracks outputs/tracks.csv   # turn your own tracks into counts
 python compare.py               # compare the counts with a hand count, see examples/README.md
+python blur.py                  # blur every face, needs the clip and ffmpeg
 python export.py                # save the model as ONNX, needed by the benchmark
 python benchmark.py             # compare speeds
 streamlit run dashboard.py      # open the dashboard
@@ -64,3 +65,6 @@ The published tracks are in `results/`, so `report.py` and the dashboard need no
 graphics card. `track.py` saves in `outputs/` and leaves the published tracks alone. Each report is
 saved beside its tracks file. The benchmark's results go in `benchmarks/`.
 `compare.py` reads and writes in `results/`.
+
+`blur.py` saves the blurred minute and a blurred picture of the room in `outputs/blurred/`. Anything
+you publish must be made from those two files, never from the clip.
