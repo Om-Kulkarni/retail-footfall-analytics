@@ -1,0 +1,115 @@
+{
+  "about": "The first full run, kept unchanged as the starting point for the hand-count comparison. The report is private until then; its fingerprint shows it has not changed since.",
+  "commit": "e256e532193e1431a6e733d4583834a6bd2355ce",
+  "commands": [
+    "python track.py",
+    "copy outputs/tracks.csv and outputs/tracks.meta.json to results/",
+    "python report.py"
+  ],
+  "sha256": {
+    "results/tracks.csv": "d62455c5e310e2b7e5d719acb5aaa22fab8d99c7f9eb1687a3e852b9e9a53902",
+    "results/tracks.meta.json": "5a7e8f2d2422b37cf58113acb6f5096693f9946f06b59d0051592b1a7ba81459",
+    "results/report.json": "8b13b38998dc276e595a9e240d18b9e9f8b25cd4bc8662170e1a2d35d3b45798",
+    "clip (meva-cafe.mp4)": "001ce71f6e32f1f91fea3b32944107697c97d4606c137aac5770c9b89a37ab5d",
+    "weights (yolo26s.pt)": "646f8bc3fe0a656803d95c294f7852321748cb29d13466a1af8862e2db384a1b"
+  },
+  "settings": {
+    "start_s": 60,
+    "frames": 1800,
+    "weights": "weights/yolo26s.pt",
+    "imgsz": 640,
+    "conf": 0.3,
+    "person_class_id": 0,
+    "doors": {
+      "door_1": {
+        "a": [
+          0.646,
+          0.431
+        ],
+        "b": [
+          0.792,
+          0.522
+        ]
+      },
+      "door_2": {
+        "a": [
+          0.471,
+          0.328
+        ],
+        "b": [
+          0.56,
+          0.371
+        ]
+      },
+      "door_3": {
+        "a": [
+          0.336,
+          0.302
+        ],
+        "b": [
+          0.409,
+          0.315
+        ]
+      }
+    },
+    "counter_zone": [
+      [
+        0.18,
+        1.0
+      ],
+      [
+        0.18,
+        0.84
+      ],
+      [
+        0.224,
+        0.746
+      ],
+      [
+        0.375,
+        0.746
+      ],
+      [
+        0.375,
+        1.0
+      ]
+    ],
+    "crossing": {
+      "buffer_box_heights": 0.1,
+      "max_gap_s": 1.0,
+      "min_height_to_width": 2.2
+    },
+    "visit": {
+      "min_s": 3.0,
+      "max_absence_s": 2.0,
+      "clip_edge_s": 2.0
+    },
+    "tracker": {
+      "tracker_type": "bytetrack",
+      "track_high_thresh": 0.25,
+      "track_low_thresh": 0.1,
+      "new_track_thresh": 0.25,
+      "track_buffer": 30,
+      "match_thresh": 0.8,
+      "fuse_score": true
+    }
+  },
+  "hardware": {
+    "device_used": "cuda:0",
+    "gpu": "NVIDIA GeForce RTX 4060 Laptop GPU",
+    "gpu_driver": "616.56",
+    "cuda": "12.6",
+    "cpu": "13th Gen Intel(R) Core(TM) i7-13650HX",
+    "os": "Windows 11, build 10.0.26300"
+  },
+  "versions": {
+    "python": "3.11.16",
+    "ultralytics": "8.4.254",
+    "torch": "2.14.1+cu126",
+    "torchvision": "0.29.1+cu126",
+    "numpy": "2.4.6",
+    "opencv-python": "5.1.0.95",
+    "lap": "0.5.14",
+    "pyyaml": "6.0.5"
+  }
+}
