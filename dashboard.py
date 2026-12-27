@@ -111,7 +111,7 @@ def ticks(duration_s: float) -> str:
                    for at, label in time_ticks(duration_s))
 
 
-def tip(text: str, at: float) -> str:
+def tip(text: str) -> str:
     """Attributes for a note shown when a mark is pointed at or reached with the Tab key."""
     text = escape(text, quote=True)
     return f'data-tip="{text}" aria-label="{text}" role="img" tabindex="0"'
@@ -134,7 +134,7 @@ def visits(report: dict) -> str:
     bars = "".join(
         f'<div class="row"><span class="name">{r["name"]}</span>'
         f'<div class="bar tip {"cut" if r["cut_off"] else ""} {"late" if r["left"] > 0.5 else ""}" '
-        f'style="left:{percent(r["left"])};width:{percent(r["width"])}" {tip(r["detail"], r["left"])}>'
+        f'style="left:{percent(r["left"])};width:{percent(r["width"])}" {tip(r["detail"])}>'
         f'<span class="{r["label_side"]}">{r["label"]}</span></div></div>' for r in rows)
     legend = ""
     if any(r["cut_off"] for r in rows):
@@ -149,7 +149,7 @@ def doors(report: dict) -> str:
     for door in door_rows(report):
         marks = "".join(
             f'<div class="at tip {"in" if m["direction"] == "entry" else "out"} {"late" if m["at"] > 0.5 else ""}" '
-            f'style="left:{percent(m["at"])}" {tip(m["detail"], m["at"])}><i class="mark {m["direction"]}"></i></div>'
+            f'style="left:{percent(m["at"])}" {tip(m["detail"])}><i class="mark {m["direction"]}"></i></div>'
             for m in door["marks"])
         rows += (f'<div class="row"><span class="name">{escape(door["name"])}</span>{marks}'
                  f'<span class="total">{door["total"]}</span></div>')
