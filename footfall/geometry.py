@@ -22,8 +22,11 @@ def segments_cross(p1: Point, p2: Point, a: Point, b: Point) -> bool:
 
 
 def crossing_direction(a: Point, b: Point, p1: Point, p2: Point) -> str:
-    """'in' when the move goes from the non-positive side to the positive side, else 'out'."""
-    return "in" if side(a, b, p2) > 0 >= side(a, b, p1) else "out"
+    """'entry' when the move goes from the non-positive side to the positive side, else 'exit'.
+
+    For a line drawn left to right, moving down the picture is an entry.
+    """
+    return "entry" if side(a, b, p2) > 0 >= side(a, b, p1) else "exit"
 
 
 def point_in_polygon(p: Point, polygon: list[Point]) -> bool:

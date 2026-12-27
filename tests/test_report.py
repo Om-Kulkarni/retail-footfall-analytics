@@ -26,7 +26,7 @@ def make_cfg(tracks_path):
         "tracks_out": str(tracks_path),
         "doors": {"door_1": {"a": [0.1, 0.6], "b": [0.9, 0.6]}},
         "counter_zone": [[0.6, 0.1], [0.95, 0.1], [0.95, 0.5], [0.6, 0.5]],
-        "crossing": {"max_gap_s": 1.0},
+        "crossing": {"buffer_box_heights": 0.10, "max_gap_s": 1.0, "min_height_to_width": 2.2},
         "visit": {"min_s": 1.0, "max_absence_s": 0.4},
     }
 
@@ -44,10 +44,11 @@ def test_round_trip_and_report(tmp_path):
 
     tracks = read_tracks(path)
     assert set(tracks) == {1, 2}
-    assert tracks[2][0] == (0, 800.0, 200.0)   # foot point is the bottom centre of the box
+    assert tracks[2][0] == (0, 780.0, 100.0, 820.0, 200.0)   # the whole box
+    assert tracks[2][0].foot == (800.0, 200.0)              # its bottom centre
 
     report = build_report(make_cfg(path))
-    assert report["doors"] == {"door_1": {"in": 1, "out": 0}}
+    assert report["doors"] == {"door_1": {"entries": 1, "exits": 0}}
     assert report["counter"]["visits"] == 1
     assert report["counter"]["max_s"] == 2.0
     assert report["tracks"] == 2
@@ -66,8 +67,8 @@ def test_walking_down_through_a_cafe_door_is_an_entry_at_that_door_only(tmp_path
 
     doors = build_report(cfg)["doors"]
 
-    assert doors.pop(door) == {"in": 1, "out": 0}
-    assert list(doors.values()) == [{"in": 0, "out": 0}] * 2
+    assert doors.pop(door) == {"entries": 1, "exits": 0}
+    assert list(doors.values()) == [{"entries": 0, "exits": 0}] * 2
 
 
 def test_standing_at_the_cafe_counter_for_four_seconds_is_a_visit(tmp_path):

@@ -17,8 +17,8 @@ def test_no_crossing_when_step_misses_the_segment_ends():
 
 
 def test_direction_labels():
-    assert crossing_direction(A, B, (5, 5), (5, 15)) == "in"
-    assert crossing_direction(A, B, (5, 15), (5, 5)) == "out"
+    assert crossing_direction(A, B, (5, 5), (5, 15)) == "entry"
+    assert crossing_direction(A, B, (5, 15), (5, 5)) == "exit"
 
 
 def test_landing_on_the_line_counts_once():

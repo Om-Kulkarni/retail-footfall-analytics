@@ -5,7 +5,7 @@ import csv
 import json
 from pathlib import Path
 
-from .analytics import Tracks
+from .analytics import Position, Tracks
 
 FIELDS = ["frame", "track_id", "x1", "y1", "x2", "y2", "conf"]
 
@@ -25,14 +25,13 @@ def read_meta(path: str | Path) -> dict:
 
 
 def read_tracks(path: str | Path) -> Tracks:
-    """Foot points per track: bottom centre of each box, sorted by frame."""
+    """Every track's boxes, sorted by frame."""
     tracks: Tracks = {}
     with Path(path).open(newline="") as fh:
         for row in csv.DictReader(fh):
             tid = int(row["track_id"])
-            x = (float(row["x1"]) + float(row["x2"])) / 2
-            y = float(row["y2"])
-            tracks.setdefault(tid, []).append((int(row["frame"]), x, y))
+            box = (float(row[corner]) for corner in ("x1", "y1", "x2", "y2"))
+            tracks.setdefault(tid, []).append(Position(int(row["frame"]), *box))
     for pts in tracks.values():
         pts.sort()
     return tracks
