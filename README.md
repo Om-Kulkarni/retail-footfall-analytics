@@ -110,7 +110,7 @@ Every run and all software versions are in [results/speed.json](results/speed.js
 ## How it works
 
 1. **Find and follow people.** A YOLO model (`yolo26s`) finds people in each frame, and ByteTrack links them over time.
-   Each track has an ID. One person can end up with several, for example after being hidden for a while.
+   What it follows as one person gets an ID and is called a "track". One real person can end up with several IDs.
 2. **Count entries and exits.** Each door has a line on the floor. A track counts once it is clearly past the line, so
    hovering in the doorway counts as nothing.
 3. **Time counter visits.** A visit is a stay of at least 3 seconds in the area in front of the counter. A short
