@@ -59,7 +59,7 @@ Times are from the start of the full clip.
   set before the comparison, so the result stays as it is.
 - **Counter visit from 1:06 to 1:34, missed.** Two people stood side by side at the counter. The tool followed the second
   person there for about 2 seconds, less than the 3 seconds a visit needs. After that the first person hid most of them from
-  the camera, all but part of their head, until they both left. So the tool counted one visit instead of two.
+  the camera until they both left, so the tool counted one visit instead of two.
 
 Neither comes from a mistake in the counting code. The results, lines and limits were not changed after the comparison.
 A later review of the code corrected a rare case in how visits cut off by the start or end of the minute are marked. It
