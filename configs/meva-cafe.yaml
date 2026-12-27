@@ -97,6 +97,15 @@ annotated:
     door_3: [0.405, 0.040]
     counter: [0.100, 0.965]
 
+# The demo video and the GIF for the README. What they show and when is worked out in footfall/demo.py.
+demo:
+  out: outputs/demo                       # folder for demo.mp4 and demo.gif
+  dashboard: outputs/demo/dashboard.png   # picture of the dashboard, see SETUP.md
+  title: Café footfall
+  subtitle: Counting who comes in, who goes out and time at the counter
+  credit: ["Clip: MEVA dataset, CC BY 4.0", "Shortened, faces blurred, markings added, speed changed"]
+  gif_width: 880                          # in pixels
+
 # The grey picture behind the heatmap, made by room_picture.py from the blurred minute only.
 room_picture:
   out: results/room.jpg      # published

@@ -60,6 +60,7 @@ python export.py                # save the model as ONNX, needed by the benchmar
 python benchmark.py --trial     # check the benchmark works, using a few frames
 python benchmark.py             # compare speeds; close other programs and plug in first
 python room_picture.py          # make the grey room picture for the heatmap, needs blur.py's video
+python demo.py                  # make the demo video and GIF, see below
 streamlit run dashboard.py      # open the dashboard, on this computer only
 streamlit run dashboard.py -- --tracks outputs/tracks.csv   # the dashboard for your own tracks
 ```
@@ -81,3 +82,16 @@ in another terminal. This needs Microsoft Edge or Chrome.
 
 `annotate.py` reads the blurred minute, the published tracks and `results/report.json`, so run `blur.py`
 and `report.py` first. It saves `outputs/annotated/minute.mp4`.
+
+`demo.py` makes the captioned demo video and the GIF for the README, both silent, in `outputs/demo/`. It
+uses the blurred minute, the report, `results/comparison.json` from `compare.py`, and a picture of the
+dashboard showing that comparison. After `compare.py`, leave the dashboard running and take the picture in
+another terminal. The narrow width keeps its text large enough to read in the video:
+
+```
+python screenshot.py outputs/demo/dashboard.png --width 1000 --scale 2
+python demo.py
+```
+
+It stops if the comparison was made from a different report, or if the picture is older than the
+comparison. To try it with made-up numbers, add `--draft`, which marks every frame.
