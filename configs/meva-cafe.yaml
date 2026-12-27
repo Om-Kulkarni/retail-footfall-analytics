@@ -97,6 +97,29 @@ annotated:
     door_3: [0.405, 0.040]
     counter: [0.100, 0.965]
 
+# The grey picture behind the heatmap, made by room_picture.py from the blurred minute only.
+room_picture:
+  out: results/room.jpg      # published
+  width: 1280                # in pixels
+  every_s: 0.2               # use a frame this often
+  fade: 0.03                 # trust a spot fully once people are this far from it, as a fraction of the width
+  extra_blur: 0.0055         # how much to blur the areas below, as a fraction of the width
+  # People who stay put all minute cannot be removed, so these are blurred again, more evenly.
+  extra_blur_areas:
+    seating: [[0.062, 0.224], [0.135, 0.187], [0.240, 0.233], [0.281, 0.271], [0.344, 0.326], [0.443, 0.336], [0.443, 0.280], [0.521, 0.280], [0.557, 0.308], [0.552, 0.476], [0.521, 0.560], [0.448, 0.560], [0.443, 0.644], [0.344, 0.653], [0.302, 0.466], [0.276, 0.709], [0.188, 0.718], [0.172, 0.560], [0.115, 0.541], [0.057, 0.504]]
+    far_door: [[0.391, 0.112], [0.443, 0.112], [0.443, 0.336], [0.391, 0.336]]
+    staff: [[0.000, 0.672], [0.073, 0.672], [0.073, 1.000], [0.000, 1.000]]
+
+# The heatmap covers only the open customer floor, drawn on real frames.
+heatmap:
+  floor: [[0.206, 1.000], [0.190, 0.849], [0.224, 0.821], [0.224, 0.728], [0.271, 0.686], [0.276, 0.448], [0.323, 0.424], [0.326, 0.312], [0.365, 0.271], [0.432, 0.271], [0.435, 0.308], [0.490, 0.312], [0.562, 0.350], [0.562, 0.378], [0.617, 0.412], [0.651, 0.401], [0.799, 0.485], [0.799, 0.550], [0.844, 0.564], [0.896, 0.606], [0.888, 0.653], [0.906, 0.709], [0.943, 0.732], [1.000, 0.732], [1.000, 1.000]]
+  leave_out:                 # people here are sitting, or the table hides their feet
+    middle_seat: [[0.312, 0.438], [0.320, 0.406], [0.354, 0.401], [0.372, 0.345], [0.396, 0.345], [0.417, 0.410], [0.440, 0.485], [0.443, 0.616], [0.417, 0.653], [0.365, 0.667], [0.333, 0.597]]
+    right_seat: [[0.417, 0.368], [0.482, 0.359], [0.482, 0.299], [0.549, 0.299], [0.552, 0.392], [0.539, 0.560], [0.508, 0.569], [0.451, 0.541], [0.424, 0.448]]
+    standing_table: [[0.755, 0.793], [0.768, 0.746], [0.802, 0.723], [0.839, 0.714], [0.885, 0.728], [0.914, 0.760], [0.923, 0.802], [0.917, 0.840], [0.938, 0.914], [0.945, 0.970], [0.932, 1.000], [0.750, 1.000], [0.781, 0.942], [0.802, 0.886], [0.771, 0.849]]
+  cell: 0.00625              # size of one square, as a fraction of the picture width
+  smooth: 0.012              # how far to spread each foot point, as a fraction of the picture width
+
 benchmark:
   setups: [pytorch-cpu, pytorch-gpu, onnx-cpu, onnx-gpu]
   warmup: 20                 # frames run first and not timed

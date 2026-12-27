@@ -93,14 +93,14 @@ def _average(report: dict, finished: list[float]) -> str:
         return NONE_YET
     everything = len(finished) == sum(not v["cut_off"] for v in report["visits"])
     # At the end, use the report's own figure, which was worked out before any rounding.
-    return f"{_one_decimal(report['average_visit_s'] if everything else mean(finished))} s"
+    return f"{_whole(report['average_visit_s'] if everything else mean(finished))} s"
 
 
 def _length(visit: dict) -> str:
     if visit["cut_off"]:   # rounded down, so that "at least" stays true
-        return f"at least {floor(visit['length_s'] * 10 + 1e-6) / 10:.1f} s"
-    return f"{_one_decimal(visit['length_s'])} s"
+        return f"at least {floor(visit['length_s'])} s"
+    return f"{_whole(visit['length_s'])} s"
 
 
-def _one_decimal(seconds: float) -> str:
-    return f"{floor(seconds * 10 + 0.5 + 1e-6) / 10:.1f}"   # halves go up, as a reader expects
+def _whole(seconds: float) -> int:
+    return floor(seconds + 0.5)   # halves go up, as in the dashboard

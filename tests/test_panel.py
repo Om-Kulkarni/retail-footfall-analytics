@@ -59,18 +59,18 @@ def test_a_visit_is_timed_from_its_start_and_counted_once_it_is_long_enough():
 def test_a_visit_joins_the_average_when_it_ends():
     made_up = report(visits=[visit(5, 15), visit(12, 17.5, track_id=2)], average=7.75)
     assert at(14.9, made_up).average == "-"
-    assert at(15, made_up).average == "10.0 s"
+    assert at(15, made_up).average == "10 s"
     assert at(15, made_up).timers == {2: "3 s"}
-    assert rows(at(15, made_up))[0] == ("0:15", "Visit ended, 10.0 s")
-    assert at(17.5, made_up).average == "7.8 s"
+    assert rows(at(15, made_up))[0] == ("0:15", "Visit ended, 10 s")
+    assert at(17.5, made_up).average == "8 s"
 
 
 def test_a_visit_under_way_at_the_start_is_at_least_and_left_out_of_the_average():
-    made_up = report(visits=[visit(0, 6.29, track_id=3, start_cut=True)])
+    made_up = report(visits=[visit(0, 6.79, track_id=3, start_cut=True)])
     assert at(4, made_up).timers == {3: "at least 4 s"}
     assert rows(at(4, made_up)) == [("0:00", "Already at the counter")]
-    ended = at(6.29, made_up)
-    assert rows(ended)[0] == ("0:06", "Visit ended, at least 6.2 s")   # rounded down: 6.3 would be untrue
+    ended = at(6.79, made_up)
+    assert rows(ended)[0] == ("0:06", "Visit ended, at least 6 s")   # rounded down: 7 would be untrue
     assert ended.average == "-" and ended.counter_visits == 1
 
 
@@ -79,7 +79,7 @@ def test_a_visit_still_going_at_the_end_is_at_least_and_never_ends():
     assert at(25, made_up).timers == {4: "5 s"}
     last = at(29.9666, made_up)
     assert last.timers == {4: "at least 9 s"}
-    assert rows(last)[0] == ("0:29", "Still at the counter, at least 9.9 s")
+    assert rows(last)[0] == ("0:29", "Still at the counter, at least 9 s")
     assert last.average == "-"
 
 
@@ -107,7 +107,7 @@ def test_the_last_frame_agrees_with_the_report():
          visit(26.9, 29.97, 4, end_cut=True)], average=11.98)
     last = at(899 / 30, made_up)
     assert (last.entries, last.exits, last.counter_visits) == (1, 2, 4)
-    assert last.average == "12.0 s"
+    assert last.average == "12 s"
     assert len(last.rows) == 3 + 2 * 4
     times = [row.time_s for row in last.rows]
     assert times == sorted(times, reverse=True)
