@@ -8,12 +8,12 @@ is described in footfall/compare.py.
 from __future__ import annotations
 
 import argparse
-import json
 import sys
 from pathlib import Path
 
 from footfall.compare import build_comparison
 from footfall.config import load_config
+from footfall.io import read_json, write_json
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser()
@@ -27,13 +27,13 @@ if __name__ == "__main__":
         sys.exit(f"No report at {args.report}. Run report.py first.")
     if not args.hand_count.exists():
         sys.exit(f"No hand count at {args.hand_count}. See examples/README.md for how to make one.")
-    report = json.loads(args.report.read_text(encoding="utf-8"))
+    report = read_json(args.report)
     try:
         comparison = build_comparison(load_config(args.config), report, args.hand_count)
     except ValueError as problem:
         sys.exit(str(problem))
     args.out.parent.mkdir(parents=True, exist_ok=True)
-    args.out.write_text(json.dumps(comparison, indent=2), encoding="utf-8")
+    write_json(comparison, args.out)
 
     columns = ["hand", "tool", "matched", "missed", "false"]
     print(f"{'':16}" + "".join(f"{c:>9}" for c in columns))

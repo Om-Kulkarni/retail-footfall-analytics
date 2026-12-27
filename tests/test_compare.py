@@ -298,6 +298,7 @@ def test_the_script_writes_the_comparison_for_the_documented_example(tmp_path):
     report.write_text(json.dumps(made_up_report([crossing("entry", 1, 4)])), encoding="utf-8")
     done = run_script("--report", report, "--hand-count", ROOT / "examples" / "hand_count.csv", "--out", out)
     assert done.returncode == 0, done.stderr
+    assert b"\r" not in out.read_bytes()
     result = json.loads(out.read_text(encoding="utf-8"))
     assert result["entries"]["matched"] == 1
     assert result["left_out"] == []
