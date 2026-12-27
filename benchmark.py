@@ -35,6 +35,7 @@ from importlib import metadata
 from pathlib import Path
 
 from footfall.config import load_config
+from footfall.io import write_json
 from footfall.speed import (
     SETUPS,
     best_setup,
@@ -351,7 +352,7 @@ def main(cfg: dict, plan: dict, args: argparse.Namespace) -> None:
         "rows": rows,
     }
     out.parent.mkdir(parents=True, exist_ok=True)
-    out.write_text(json.dumps(results, indent=2) + "\n", encoding="utf-8")
+    write_json(results, out)
 
     if args.trial:
         print("\nTRIAL: too few frames for real speeds. Do not publish these.")

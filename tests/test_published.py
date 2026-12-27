@@ -42,3 +42,8 @@ def test_the_published_hand_count_gives_exactly_the_published_comparison(tmp_pat
     comparison = build_comparison(settings(), published("report.json"), RESULTS / "hand_count.csv")
     write_json(comparison, tmp_path / "comparison.json")
     assert (tmp_path / "comparison.json").read_bytes() == (RESULTS / "comparison.json").read_bytes()
+
+
+def test_the_published_files_have_the_same_line_endings_on_every_system():
+    for file in (f for f in RESULTS.iterdir() if f.suffix in (".json", ".csv")):
+        assert b"\r" not in file.read_bytes(), file.name
