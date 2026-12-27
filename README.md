@@ -3,11 +3,9 @@
 Turns one minute of ordinary café camera video into how many people came in and went out, how long customers
 spent at the counter, and where people spent time.
 
-<!-- TODO ticket-23: replace the next line with the GIF. Copy outputs/demo/demo.gif (made by demo.py) to results/demo.gif and link it as an image, with alt text saying what it shows. -->
-*Moving picture: not added yet.*
+![A few seconds of the annotated café video, faces blurred: a person walks in through the nearest door and the entry count goes from 0 to 1](results/demo.gif)
 
-<!-- TODO ticket-23: replace the next line with a link to the demo video, outputs/demo/demo.mp4, once it is attached to a GitHub release. -->
-*Demo video of about a minute, with captions and no sound: not added yet.*
+**[Watch the demo video](https://github.com/Om-Kulkarni/retail-footfall-analytics/releases/tag/demo)** (71 seconds, with captions and no sound).
 
 People are followed by position and movement only. There is no face recognition, and faces are blurred in
 everything published here.
